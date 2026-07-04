@@ -1,0 +1,12 @@
+{
+  "name": "labirent-sunucu",
+  "version": "1.0.0",
+  "description": "LABIRENT v4 cevrimici oda rolesi",
+  "main": "sunucu.js",
+  "scripts": {
+    "start": "node sunucu.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

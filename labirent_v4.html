@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LABİRENT v4 — Online</title>
+<style>
+  :root{
+    --gece:#0B0F0C; --kemik:#E8E4D8; --yosun:#3E5244;
+    --simsek:#D8D26B; --katil:#C24B4B; --sis:#98A296; --dirilt:#6FA36F;
+    --mor:#B78BD1; --mavi:#7BA6C9;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:var(--gece);
+    font-family:system-ui,sans-serif;color:var(--kemik);
+    touch-action:none;user-select:none;-webkit-user-select:none}
+  #oyun{position:fixed;inset:0;display:block}
+  #hud{position:fixed;top:0;left:0;right:0;padding:10px 14px;
+    display:flex;justify-content:space-between;pointer-events:none;z-index:5}
+  #sure{font-size:22px;font-weight:800;text-shadow:0 0 8px #000}
+  #rolEtiket{font-size:11px;letter-spacing:.14em;color:var(--simsek);text-transform:uppercase}
+  #ekBilgi{font-size:11px;color:var(--sis);max-width:180px}
+  #sag{text-align:right;font-size:12px;color:var(--sis)}
+  #yasayan{font-size:16px;font-weight:800;color:var(--kemik)}
+  #zarflar{margin-top:2px;font-size:13px}
+  #mesaj{position:fixed;top:16%;left:0;right:0;text-align:center;pointer-events:none;
+    z-index:6;font-size:16.5px;font-weight:600;text-shadow:0 2px 10px #000;
+    transition:opacity .4s;opacity:0;padding:0 24px}
+  #aksiyon{position:fixed;right:18px;bottom:34px;width:84px;height:84px;border-radius:50%;
+    border:2px solid var(--katil);background:rgba(194,75,75,.14);color:#E08A8A;
+    font-weight:800;font-size:15px;z-index:5;display:none;
+    align-items:center;justify-content:center;flex-direction:column}
+  #aksiyon small{font-size:10px;font-weight:400}
+  #aksiyon.pasif{opacity:.35}
+  #aksiyon.avci{border-color:var(--simsek);background:rgba(216,210,107,.12);color:var(--simsek)}
+  #aksiyon2{position:fixed;right:24px;bottom:132px;width:72px;height:72px;border-radius:50%;
+    border:2px solid var(--mavi);background:rgba(123,166,201,.12);color:var(--mavi);
+    font-weight:800;font-size:12px;z-index:5;display:none;
+    align-items:center;justify-content:center;flex-direction:column;text-align:center;line-height:1.2}
+  #aksiyon2 small{font-size:9px;font-weight:400}
+  #aksiyon2.pasif{opacity:.35}
+  #sohbetBtn{position:fixed;left:16px;bottom:34px;width:56px;height:56px;border-radius:50%;
+    border:2px solid var(--yosun);background:rgba(62,82,68,.25);color:var(--kemik);
+    font-size:22px;z-index:5;display:none;align-items:center;justify-content:center}
+  #sohbetBtn.kapali{opacity:.3}
+  #sohbetPanel{position:fixed;left:14px;bottom:98px;z-index:7;display:none;
+    flex-direction:column;gap:7px;max-width:240px}
+  #sohbetPanel button, #isimSecim button{
+    padding:10px 14px;border-radius:20px;border:1px solid var(--yosun);
+    background:rgba(12,18,14,.92);color:var(--kemik);font-size:13.5px;
+    font-weight:600;text-align:left;cursor:pointer}
+  #isimSecim{display:none;flex-direction:column;gap:6px}
+  #isimSecim button{border-color:var(--katil);color:#E08A8A}
+  #ipucu{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:var(--sis);
+    font-size:11px;pointer-events:none;z-index:4}
+  .ekran{position:fixed;inset:0;background:rgba(7,10,8,.95);z-index:10;display:flex;
+    flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;
+    padding:24px;gap:12px;overflow-y:auto}
+  .ekran h1{font-size:34px;letter-spacing:.12em;font-weight:800;margin-top:6px}
+  .ekran h1 i{color:var(--simsek);font-style:normal}
+  .ekran p{color:var(--sis);max-width:460px;line-height:1.5;font-size:13.5px}
+  #rastgele{margin:4px 0 20px;padding:12px 40px;font-size:15px;font-weight:800;
+    background:var(--simsek);color:#111;border:none;border-radius:10px;cursor:pointer}
+  #son{justify-content:center}
+  #son button{margin-top:8px;padding:13px 40px;font-size:16px;font-weight:800;
+    background:var(--simsek);color:#111;border:none;border-radius:10px;cursor:pointer}
+  #sonBaslik{font-size:28px} #sonBaslik.kotu{color:var(--katil)} #sonBaslik.iyi{color:var(--simsek)}
+  .gizli{display:none!important}
+  /* ===== v4: yatay mod zorunluluğu ===== */
+  #dikeyUyari{position:fixed;inset:0;background:#070A08;z-index:60;display:none;
+    flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--sis);
+    text-align:center;padding:30px;font-size:15px;line-height:1.6}
+  #dikeyUyari .tel{font-size:44px;animation:dondur 1.7s ease-in-out infinite}
+  @keyframes dondur{0%,20%{transform:rotate(0)}55%,100%{transform:rotate(90deg)}}
+  @media (orientation:portrait){ #dikeyUyari{display:flex} }
+  /* ===== v4: ana menü butonu + çıkış onayı ===== */
+  #menuBtn{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));
+    width:40px;height:40px;border-radius:10px;border:1px solid var(--yosun);
+    background:rgba(12,18,14,.8);color:var(--sis);font-size:18px;z-index:8;display:none;
+    align-items:center;justify-content:center;cursor:pointer}
+  #cikisOnay{position:fixed;inset:0;background:rgba(4,6,5,.82);z-index:30;display:none;
+    align-items:center;justify-content:center}
+  #cikisOnay .kutu{background:#111813;border:1px solid var(--yosun);border-radius:14px;
+    padding:22px 26px;max-width:320px;text-align:center}
+  #cikisOnay .kutu p{color:var(--kemik);font-size:15px;margin-bottom:16px;line-height:1.5}
+  #cikisOnay .kutu div{display:flex;gap:10px;justify-content:center}
+  #cikisOnay button{padding:10px 22px;border-radius:9px;border:1px solid var(--yosun);
+    background:transparent;color:var(--kemik);font-weight:700;cursor:pointer}
+  #cikisOnay #cikisEvet{background:var(--katil);border-color:var(--katil);color:#111}
+  /* ===== v4: küresel bildirim şeridi ===== */
+  #globalUyari{position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;
+    transform:translateX(-50%) translateY(-80px);z-index:20;
+    background:rgba(22,10,10,.94);border:1px solid var(--katil);color:#F0C8C8;
+    padding:9px 20px;border-radius:24px;font-size:14px;font-weight:700;white-space:nowrap;
+    transition:transform .35s ease;pointer-events:none;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  #globalUyari.acik{transform:translateX(-50%) translateY(0)}
+  /* ===== v4: "Ölü birini gördüm" butonu (normalde gizli) ===== */
+  #gordumBtn{position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(14px + env(safe-area-inset-bottom));
+    padding:12px 22px;border-radius:26px;border:2px solid var(--katil);
+    background:rgba(40,12,12,.88);color:#F0B8B8;font-weight:800;font-size:14px;z-index:6;
+    display:none;cursor:pointer;animation:gordumNabiz 1.1s ease-in-out infinite}
+  @keyframes gordumNabiz{0%,100%{box-shadow:0 0 0 0 rgba(194,75,75,.5)}50%{box-shadow:0 0 0 9px rgba(194,75,75,0)}}
+  /* ===== v4: rol yeteneği düğmesi (Tantana / Şaşırtma) ===== */
+  #yetenekBtn{position:fixed;right:calc(24px + env(safe-area-inset-right));bottom:230px;
+    width:64px;height:64px;border-radius:50%;border:2px solid var(--mor);
+    background:rgba(183,139,209,.12);color:var(--mor);font-weight:800;font-size:11px;z-index:5;
+    display:none;align-items:center;justify-content:center;flex-direction:column;
+    text-align:center;line-height:1.2;cursor:pointer}
+  #yetenekBtn small{font-size:9px;font-weight:400}
+  #yetenekBtn.pasif{opacity:.35}
+  /* ===== v4: menü / lobi ===== */
+  .ekran input{padding:12px 16px;border-radius:10px;border:1px solid var(--yosun);
+    background:#0E1410;color:var(--kemik);font-size:16px;text-align:center;
+    width:min(280px,80vw);outline:none}
+  .ekran input:focus{border-color:var(--simsek)}
+  .menuBtnB{padding:13px 34px;font-size:15px;font-weight:800;border:none;border-radius:10px;
+    background:var(--simsek);color:#111;cursor:pointer;width:min(280px,80vw)}
+  .menuBtnB.ikincil{background:transparent;border:1px solid var(--yosun);color:var(--kemik)}
+  #lobiKod{font-size:34px;font-weight:800;letter-spacing:.3em;color:var(--simsek)}
+  #lobiListe{display:flex;flex-direction:column;gap:6px;width:min(300px,84vw)}
+  #lobiListe div{padding:9px 14px;border:1px solid var(--yosun);border-radius:9px;
+    background:#0E1410;font-size:14px;display:flex;justify-content:space-between}
+  #lobiListe .bot{color:var(--sis)}
+  /* ===== v4: alçak yatay ekranlarda düğmeler köşelere sıkışır, taşmaz ===== */
+  @media (max-height:420px){
+    #aksiyon{width:70px;height:70px;bottom:20px;right:calc(14px + env(safe-area-inset-right))}
+    #aksiyon2{width:58px;height:58px;bottom:100px;right:calc(22px + env(safe-area-inset-right))}
+    #yetenekBtn{width:54px;height:54px;bottom:168px;right:calc(26px + env(safe-area-inset-right))}
+    #sohbetBtn{width:48px;height:48px;bottom:20px;left:calc(14px + env(safe-area-inset-left))}
+    #sohbetPanel{bottom:76px}
+    #gordumBtn{bottom:8px;padding:10px 16px;font-size:12.5px}
+  }
+</style>
+</head>
+<body>
+<canvas id="oyun"></canvas>
+
+<div id="hud" class="gizli">
+  <div><div id="sure">5:00</div><div id="rolEtiket"></div><div id="ekBilgi"></div></div>
+  <div id="sag"><div id="yasayan"></div><div id="zarflar">✉ 0</div></div>
+</div>
+<div id="mesaj"></div>
+<button id="aksiyon"></button>
+<button id="aksiyon2"></button>
+<button id="sohbetBtn">💬</button>
+<div id="sohbetPanel">
+  <button data-msj="gordum">👁 Ölen birini gördüm!</button>
+  <button data-msj="suclu">🔪 Öldüren: ...</button>
+  <button data-msj="takip">🏃 Beni takip et!</button>
+  <div id="isimSecim"></div>
+</div>
+<div id="ipucu" class="gizli">sol yarı: hareket · SPACE/E/Q/F kısayol · 💬 hazır mesaj</div>
+
+<button id="menuBtn" title="Ana menü">☰</button>
+<div id="cikisOnay"><div class="kutu">
+  <p>Çıkmak istediğinize emin misiniz?<br>
+  <span style="color:var(--sis);font-size:12.5px">Aktif oyun sonlanacak ve ana menüye döneceksiniz.</span></p>
+  <div><button id="cikisEvet">EVET, ÇIK</button><button id="cikisHayir">VAZGEÇ</button></div>
+</div></div>
+<div id="globalUyari"></div>
+<button id="gordumBtn">👁 ÖLÜ BİRİNİ GÖRDÜM</button>
+<button id="yetenekBtn"></button>
+<div id="dikeyUyari"><div class="tel">📱</div>Bu oyun <b>yatay (landscape)</b> modda oynanır.<br>Lütfen cihazınızı yan çevirin.</div>
+
+<div id="baslangic" class="ekran">
+  <h1>LAB<i>İ</i>RENT <span style="font-size:15px;color:var(--sis)">v4 · online</span></h1>
+  <p>Labirentte 10 kişi — biri <b style="color:var(--katil)">Katil</b>. Cinayetler <b>sessiz</b>: yalnızca gören bilir.
+  Haritada 7 <b>zarf ✉</b> saklı; ortadaki taş halka <b>Ayin Bölgesi</b>dir. İşlevsiz rol yoktur — herkesin aktif bir yeteneği vardır.
+  Roller oyun başında <b>rastgele</b> dağıtılır.</p>
+  <input id="takmaAd" maxlength="12" placeholder="Takma adın (zorunlu)" autocomplete="off">
+  <button class="menuBtnB" id="odaKurBtn">🏠 ODA KUR</button>
+  <button class="menuBtnB ikincil" id="odayaKatilBtn">🔑 ODAYA KATIL</button>
+  <div id="katilSatir" style="display:none;flex-direction:column;gap:10px;align-items:center">
+    <input id="odaKodu" maxlength="6" placeholder="ODA KODU (örn KT89RE)" style="text-transform:uppercase;letter-spacing:.2em" autocomplete="off">
+    <button class="menuBtnB" id="katilOnayBtn">KATIL</button>
+  </div>
+  <input id="sunucuUrl" placeholder="Sunucu adresi (boş = yerel mod)" style="font-size:12px;opacity:.75" autocomplete="off">
+  <p style="font-size:11.5px">Yerel modda oda tek cihazda kurulur ve eksik roller <b>AI botlarla</b> doldurulur.
+  Gerçek online oyun için ekteki <b>sunucu.js</b> röle sunucusunu çalıştırıp adresini girin (örn <i>ws://192.168.1.20:8765</i>).</p>
+</div>
+
+<div id="lobiEkran" class="ekran gizli">
+  <h1 style="font-size:22px;letter-spacing:.14em">ODA LOBİSİ</h1>
+  <div id="lobiKod"></div>
+  <p style="font-size:12px">Bu kodu arkadaşlarına gönder. Eksik roller <b>AI botlara</b> verilir — ancak
+  <b style="color:var(--katil)">Katil</b>, <b style="color:var(--dirilt)">Doktor</b> ve <b style="color:var(--simsek)">Avcı</b>
+  öncelikle <b>gerçek oyunculara</b> dağıtılır; botlar yalnız yan/kaotik rolleri üstlenir.</p>
+  <div id="lobiListe"></div>
+  <button class="menuBtnB" id="oyunBaslatBtn">▶ OYUNU BAŞLAT</button>
+  <button class="menuBtnB ikincil" id="lobidenCik">← GERİ</button>
+</div>
+
+<div id="son" class="ekran gizli">
+  <h1 id="sonBaslik"></h1>
+  <p id="sonMetin"></p>
+  <button id="tekrarBtn">TEKRAR OYNA</button>
+</div>
+
+<script>
+"use strict";
+/* ===== LABİRENT v3 =====
+   Tüm doküman rolleri: Stajyer, Mühendis, Çocuk, Medyum, Mezarcı,
+   İhanetçi, Hırsız, Saplantılı, Veysel + zarflar: Can Bağı, Son Vasiyet,
+   Sarmaşık Sırrı, Kördüğüm, Kadim Ayin. Hazır mesajlar + gerilim müziği. */
+
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const farkAci=(a,b)=>{let f=a-b;while(f>Math.PI)f-=2*Math.PI;while(f<-Math.PI)f+=2*Math.PI;return f;};
+
+// ---------- ses ----------
+let AC=null;
+function sesBaslat(){ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} if(AC&&AC.state==="suspended")AC.resume(); muzikKur(); }
+function ton(f1,f2,sure,tip,g){ if(!AC)return; try{
+  const o=AC.createOscillator(),ga=AC.createGain();
+  o.type=tip||"sine"; o.frequency.setValueAtTime(f1,AC.currentTime);
+  o.frequency.exponentialRampToValueAtTime(Math.max(1,f2),AC.currentTime+sure);
+  ga.gain.setValueAtTime(g||0.15,AC.currentTime);
+  ga.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+sure);
+  o.connect(ga).connect(AC.destination); o.start(); o.stop(AC.currentTime+sure);
+}catch(e){} }
+const sfx={
+  citirti:()=>ton(1900,300,0.06,"square",0.12),
+  fare:()=>ton(2400,3200,0.12,"sine",0.06),
+  gumburtu:()=>ton(70,32,1.6,"sine",0.22),
+  simsek:()=>ton(180,40,0.5,"sawtooth",0.18),
+  zarf:()=>ton(600,900,0.2,"triangle",0.12),
+  dirildi:()=>ton(500,980,0.35,"sine",0.16),
+  silah:()=>ton(200,60,0.25,"square",0.3),
+  veysel:()=>{ton(700,1400,0.5,"sawtooth",0.2);setTimeout(()=>ton(1400,500,0.4,"sawtooth",0.18),180);},
+  canbagi:()=>ton(400,1200,0.6,"sine",0.2),
+  sayim:()=>ton(880,880,0.09,"square",0.14),
+  ayin:()=>ton(120,240,0.8,"sawtooth",0.14),
+  barikat:()=>ton(140,70,0.3,"square",0.2),
+  bagir:()=>ton(500,750,0.25,"triangle",0.14),
+  surukle:()=>ton(120,90,0.4,"sawtooth",0.08),
+  kapi:()=>ton(300,600,0.5,"triangle",0.16),
+  tantana:()=>{for(let i=0;i<6;i++)setTimeout(()=>ton(rnd(300,1600),rnd(200,1800),0.25,"square",0.09),i*120);},
+  ayinDavet:()=>{ton(58,52,2.4,"sine",0.26);setTimeout(()=>ton(880,855,1.6,"sine",0.05),300);
+    setTimeout(()=>ton(66,58,2.2,"sawtooth",0.11),650);},
+};
+
+// ---------- v4 ATMOSFER: minimalist, ürpertici piyano döngüsü ----------
+// Temel müzik: la minör etrafında seyrek, düşük tempolu piyano notaları (loop).
+// Dinamik ses perdesi: GÖRÜŞ ALANINDA OLMAYAN bir karakter yaklaşınca müzik
+// otomatik kısılır (fade-out) ve o karakterin adım sesleri sağ/sol kulaklık
+// dengesiyle belirginleşir (fade-in). Uzaklaşınca her şey eski seviyesine döner.
+const muzik={hazir:false,master:null,seviye:0,kisilma:0,notaZamani:0,adimNo:0,vurusZamani:0};
+const PIYANO_DIZI=[110,0,130.81,0,164.81,0,0,123.47, 110,0,0,196,164.81,0,0,0,
+                   110,0,130.81,0,155.56,0,0,146.83, 110,0,0,0,82.41,0,0,0]; // 0 = es
+function muzikKur(){
+  if(!AC||muzik.hazir)return;
+  try{
+    muzik.master=AC.createGain();muzik.master.gain.value=0;
+    muzik.master.connect(AC.destination);
+    muzik.hazir=true;
+  }catch(e){}
+}
+function piyanoNota(f,g,sure){ // yumuşak zarflı, piyanomsu ton (temel + doğuşkanlar)
+  if(!AC||!muzik.hazir||!f)return;
+  try{
+    const t=AC.currentTime,ga=AC.createGain();
+    ga.gain.setValueAtTime(0.0001,t);
+    ga.gain.exponentialRampToValueAtTime(g,t+0.02);
+    ga.gain.exponentialRampToValueAtTime(0.0001,t+sure);
+    ga.connect(muzik.master);
+    for(const [oran,k] of [[1,1],[2,0.35],[3,0.12]]){
+      const o=AC.createOscillator();o.type="sine";
+      o.frequency.setValueAtTime(f*oran*(1+rnd(-0.0015,0.0015)),t);
+      const og=AC.createGain();og.gain.value=k;
+      o.connect(og).connect(ga);o.start(t);o.stop(t+sure+0.05);
+    }
+  }catch(e){}
+}
+function vurus(g,f){ if(!AC)return; try{
+  const o=AC.createOscillator(),ga=AC.createGain();
+  o.type="sine";o.frequency.setValueAtTime(f,AC.currentTime);
+  o.frequency.exponentialRampToValueAtTime(f*0.5,AC.currentTime+0.22);
+  ga.gain.setValueAtTime(g,AC.currentTime);
+  ga.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+0.24);
+  o.connect(ga).connect(AC.destination);o.start();o.stop(AC.currentTime+0.26);
+}catch(e){} }
+function muzikGuncelle(dt){
+  if(!muzik.hazir)return;
+  // gerilim seviyesi: en yakın canlıya göre
+  let hedef=0;
+  if(calisiyor&&oyuncu&&oyuncu.durum==="canli"){
+    let enYakin=1e9,gorunuyor=false;
+    for(const h of herkes){
+      if(h===oyuncu||h.durum!=="canli")continue;
+      const d=dist(oyuncu,h);
+      if(d<enYakin){enYakin=d;gorunuyor=gorusVar(oyuncu,h);}
+    }
+    if(enYakin<7){hedef=clamp((7-enYakin)/5.5,0,1);if(gorunuyor)hedef=Math.min(1,hedef*1.35);}
+    if(ayin.durum==="geri")hedef=Math.max(hedef,0.85);
+    if(mezarciAyin&&mezarciAyin.aktif)hedef=Math.max(hedef,0.6);
+  }
+  muzik.seviye+=(hedef-muzik.seviye)*Math.min(1,dt*2.2);
+  // ana perde: gizli yakınlık varsa müzik KISILIR → adım sesleri öne çıkar
+  const taban=calisiyor?0.16:0.05;
+  try{muzik.master.gain.setTargetAtTime(taban*(1-0.9*muzik.kisilma),AC.currentTime,0.28);}catch(e){}
+  // seyrek piyano döngüsü — gerilim arttıkça hafifçe sıklaşır
+  muzik.notaZamani-=dt;
+  if(muzik.notaZamani<=0){
+    muzik.notaZamani=1.35-muzik.seviye*0.55;
+    const f=PIYANO_DIZI[muzik.adimNo%PIYANO_DIZI.length];muzik.adimNo++;
+    if(f)piyanoNota(f,0.20+muzik.seviye*0.10,2.6);
+    if(muzik.seviye>0.7&&Math.random()<0.3)piyanoNota((f||116.5)*2.06,0.05,0.9); // akortsuz tiz ürperti
+  }
+  // kalp atışı katmanı (yalnız panikte)
+  muzik.vurusZamani-=dt;
+  if(muzik.vurusZamani<=0){
+    const sv=muzik.seviye;
+    muzik.vurusZamani=1.15-sv*0.75;
+    if(sv>0.3)vurus(0.02+sv*0.16,55+sv*15);
+  }
+}
+// --- yön bazlı adım sesi (StereoPanner: sağ/sol kulaklık dengesi) ---
+function adimSesi(pan,g,hizli){
+  if(!AC)return;
+  try{
+    const t=AC.currentTime,o=AC.createOscillator(),ga=AC.createGain();
+    o.type="triangle";o.frequency.setValueAtTime(hizli?150:105,t);
+    o.frequency.exponentialRampToValueAtTime(45,t+0.09);
+    ga.gain.setValueAtTime(g,t);ga.gain.exponentialRampToValueAtTime(0.001,t+0.11);
+    let son=ga;
+    if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=clamp(pan,-1,1);ga.connect(pn);son=pn;}
+    son.connect(AC.destination);o.connect(ga);o.start(t);o.stop(t+0.13);
+  }catch(e){}
+}
+function gorunurMu(h){ // karakter, oyuncunun O ANKİ görüş alanında mı?
+  const kaynak=(oyuncu.durum==="olu"&&oyuncu.hayalet)?oyuncu.hayalet:oyuncu;
+  const d=dist(kaynak,h);
+  if(tamGorus>0||simsekAktif>0)return d<14;
+  const isik=oyuncu.durum==="olu"?9:(oyuncu.takim==="katil"?4.6:4.2);
+  return d<isik&&gorusVar(kaynak,h);
+}
+function sesGuncelle(dt){
+  if(!calisiyor||!oyuncu||!herkes){muzik.kisilma=0;return;}
+  let kisilmaHedef=0;
+  if(oyuncu.durum==="canli"){
+    for(const h of herkes){
+      if(h===oyuncu||h.durum!=="canli")continue;
+      const d=dist(oyuncu,h);
+      if(d>7)continue;
+      const hareketli=h.oyuncuMu?false:
+        (h.yol.length>0||(h.insanMi&&h.girdi&&Math.hypot(h.girdi.dx,h.girdi.dy)>0.15));
+      if(!hareketli)continue;
+      if(gorunurMu(h))continue; // görünen tehdit müziği kısmaz — mekanik yalnız GÖRÜNMEYEN için
+      const yakinlik=clamp((7-d)/6,0,1);
+      kisilmaHedef=Math.max(kisilmaHedef,yakinlik);
+      h.adimZaman-=dt;
+      if(h.adimZaman<=0){
+        const hizli=h.takim==="katil";
+        h.adimZaman=hizli?0.30:0.42;
+        adimSesi((h.x-oyuncu.x)/3,0.03+yakinlik*0.22,hizli); // yön: sol/sağ pan
+      }
+    }
+  }
+  muzik.kisilma+=(kisilmaHedef-muzik.kisilma)*Math.min(1,dt*3);
+}
+
+// ---------- labirent ----------
+const N=21; let harita=[]; // 0 duvar, 1 yol, 2 çalı
+const MERKEZ={x:10,y:10};
+let barikatlar=[]; // {x,y,tip:"muhendis"|"kordugum",sahip,kalan}
+let cikis=null;
+function labirentUret(){
+  harita=Array.from({length:N},()=>Array(N).fill(0));
+  const yigin=[[1,1]]; harita[1][1]=1;
+  while(yigin.length){
+    const [x,y]=yigin[yigin.length-1];
+    const yonler=[[2,0],[-2,0],[0,2],[0,-2]].sort(()=>Math.random()-.5);
+    let ok=false;
+    for(const [dx,dy] of yonler){
+      const nx=x+dx,ny=y+dy;
+      if(nx>0&&nx<N-1&&ny>0&&ny<N-1&&harita[ny][nx]===0){
+        harita[ny][nx]=1;harita[y+dy/2][x+dx/2]=1;yigin.push([nx,ny]);ok=true;break;
+      }
+    }
+    if(!ok)yigin.pop();
+  }
+  for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){
+    if(harita[y][x]===0&&Math.random()<0.08){
+      const ya=harita[y][x-1]===1&&harita[y][x+1]===1;
+      const di=harita[y-1][x]===1&&harita[y+1][x]===1;
+      if(ya||di)harita[y][x]=1;
+    }
+  }
+  // Kadim Ayin alanı: tam ortada açık yuvarlak alan
+  for(let y=9;y<=11;y++)for(let x=9;x<=11;x++)harita[y][x]=1;
+  // çalılar
+  let g=0,d=0;
+  while(g<8&&d<800){d++;
+    const x=ri(1,N-2),y=ri(1,N-2);
+    if(harita[y][x]!==0)continue;
+    if(Math.abs(x-10)<3&&Math.abs(y-10)<3)continue;
+    const ya=harita[y][x-1]>=1&&harita[y][x+1]>=1;
+    const di=harita[y-1][x]>=1&&harita[y+1][x]>=1;
+    if(ya||di){harita[y][x]=2;g++;}
+  }
+  // Hırsız çıkışı: kenarda gizli kapı
+  const adaylar=[];
+  for(let x=1;x<N-1;x++){
+    if(harita[1][x]===1)adaylar.push({x,y:0});
+    if(harita[N-2][x]===1)adaylar.push({x,y:N-1});
+  }
+  for(let y=1;y<N-1;y++){
+    if(harita[y][1]===1)adaylar.push({x:0,y});
+    if(harita[y][N-2]===1)adaylar.push({x:N-1,y});
+  }
+  cikis=adaylar[ri(0,adaylar.length-1)]||{x:1,y:0};
+  harita[cikis.y][cikis.x]=1;
+}
+function barikatVar(cx,cy){for(const b of barikatlar){if(b.x===cx&&b.y===cy)return b;}return null;}
+function gecilebilir(cx,cy,v){
+  if(cx<0||cy<0||cx>=N||cy>=N)return false;
+  const h=harita[cy][cx];
+  const calidanGecer=v?v.calidanGecer:false;
+  if(!(h===1||(h===2&&calidanGecer)))return false;
+  const b=barikatVar(cx,cy);
+  if(b){
+    if(b.tip==="muhendis")return v===b.sahip; // sadece sahibi geçer
+    if(b.tip==="kordugum"){ // sahibi geçemez; mühendis geçer
+      if(v===b.sahip)return false;
+      return !!(v&&v.rol==="muhendis");
+    }
+  }
+  return true;
+}
+function yolBul(bas,hedef,v){
+  const anah=(x,y)=>y*N+x;
+  const bx=Math.round(bas.x),by=Math.round(bas.y);
+  const hx=Math.round(hedef.x),hy=Math.round(hedef.y);
+  if(bx===hx&&by===hy)return[];
+  const ku=[[bx,by]],geldi={};geldi[anah(bx,by)]=null;
+  while(ku.length){
+    const [x,y]=ku.shift();
+    if(x===hx&&y===hy){
+      const yol=[];let k=anah(x,y);
+      while(geldi[k]!==null){yol.push({x:k%N,y:Math.floor(k/N)});k=geldi[k];}
+      return yol.reverse();
+    }
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx=x+dx,ny=y+dy,nk=anah(nx,ny);
+      if(gecilebilir(nx,ny,v)&&!(nk in geldi)){geldi[nk]=anah(x,y);ku.push([nx,ny]);}
+    }
+  }
+  return[];
+}
+// çalılar görüşü kapatır — saklanma noktaları
+function gorusVar(a,b){
+  const d=dist(a,b),adim=Math.ceil(d*4);
+  for(let i=1;i<adim;i++){
+    const t=i/adim;
+    const x=Math.round(a.x+(b.x-a.x)*t),y=Math.round(a.y+(b.y-a.y)*t);
+    if(x<0||y<0||x>=N||y>=N||harita[y][x]!==1)return false;
+  }
+  return true;
+}
+function rastgeleYol(){while(true){const x=ri(1,N-2),y=ri(1,N-2);if(harita[y][x]===1)return{x,y};}}
+
+// ---------- durum ----------
+const SURE_TOPLAM=300;
+const ISIMLER=["Deniz","Kerem","Ayşe","Baran","Elif","Umut","Zeynep","Mert","Selin"];
+let calisiyor=false,sure=SURE_TOPLAM;
+let oyuncu,herkes,katilObj,avciObj;
+let zarflar=[],oyuncuZarf=0;
+let simsekZamani=0,simsekAktif=0,gumburtuVerildi=false;
+let citirtiZamani=0,fareler=[],veyselPing=null;
+let aktifIslem=null; // {hedef,ilerleme,toplam,etiket,tip}
+let mesajZaman=0,aksiyonBekleme=0,sohbetBekleme=0;
+let ayin={durum:"yok",baslatan:null,geri:0,tik:0};
+// --- v4 durumları ---
+let tamGorus=0;            // sn: tüm harita aydınlık (canlandırıcı rol bonusu)
+let mezarciAyin=null;      // {sahip,aktif,ilerleme,toplam:15}
+let globalUyariSirasi=[],globalUyariZaman=0;
+let lobi=null;             // {kod,benimAd,oyuncular:[{ad,botMu,hostMu}],hostMu,cevrimici}
+let misafirMod=false;      // çevrimiçi misafir: simülasyon host'ta çalışır
+let karePayZaman=0;
+
+const CALIDAN_GECENLER=["katil","veysel","muhendis","cocuk"];
+
+function varlik(x,y,rol,ad){
+  return {x,y,yon:rnd(0,6.28),hiz:3.0,yol:[],yolZaman:0,
+    rol,ad,durum:"canli",oyuncuMu:false,takim:rol==="katil"?"katil":"masum",
+    calidanGecer:CALIDAN_GECENLER.includes(rol),
+    sahit:false,mermi:rol==="avci"?1:0,
+    canBagi:false,hedefCeset:null,katilBekleme:0,sersem:0,suclu:0,
+    nisan:0,veyselSayac:rnd(20,60),dirilt:0,
+    medyumHak:rol==="medyum"?1:0,rolBilinen:false,
+    tasidigi:null,barikatSayac:rol==="muhendis"?rnd(25,70):0,barikatObj:null,
+    doluZarf:0,saplantiHedef:null,saplantiTamam:false,
+    takip:null,panik:0,balon:null,
+    tantanaHakki:rol==="cocuk"?1:0,veyselStunCd:0,   // v4 rol yetenekleri
+    adimZaman:rnd(0,0.5),                            // adım sesi zamanlayıcısı
+    insanMi:false,girdi:null,hayalet:null,gordumBasti:{}};
+}
+
+function oyunuKur(){
+  labirentUret();
+  barikatlar=[];zarflar=[];
+  sure=SURE_TOPLAM;simsekZamani=rnd(20,32);simsekAktif=0;gumburtuVerildi=false;
+  citirtiZamani=rnd(16,28);fareler=[];veyselPing=null;
+  oyuncuZarf=0;aktifIslem=null;aksiyonBekleme=0;sohbetBekleme=0;
+  ayin={durum:"yok",baslatan:null,geri:0,tik:0};
+
+  // --- v4 rol dağıtımı ---
+  // İşlevsiz rol yok: "masum" tamamen kaldırıldı. Kritik roller (Katil/Doktor/Avcı)
+  // ÖNCELİKLE gerçek oyunculara verilir; botlar öncelikle yan/kaotik rolleri alır.
+  // (Odada 3'ten az insan varsa oyun kurulabilsin diye kalan kritik rol mecburen bota düşer.)
+  const TOPLAM=10;
+  const insanlar=(lobi&&lobi.oyuncular&&lobi.oyuncular.length?lobi.oyuncular:[{ad:"SEN",botMu:false}])
+    .filter(o=>!o.botMu).slice(0,TOPLAM);
+  const kritik=["katil","doktor","avci"].sort(()=>Math.random()-.5);
+  const yan=["veysel","stajyer","muhendis","cocuk","medyum","mezarci","ihanetci","hirsiz","saplantili"]
+    .sort(()=>Math.random()-.5);
+  const atama=[];
+  const insanSira=insanlar.slice().sort(()=>Math.random()-.5);
+  while(kritik.length&&insanSira.length)atama.push({ad:insanSira.shift().ad,botMu:false,rol:kritik.shift()}); // 1) kritikler insanlara
+  while(insanSira.length)atama.push({ad:insanSira.shift().ad,botMu:false,rol:yan.shift()});                    // 2) kalan insanlara yan roller
+  let botNo=0;
+  while(atama.length<TOPLAM){ // 3) bot dolgusu — katilsiz oyun olmaz, artakalan kritik önce
+    const rol=kritik.length?kritik.shift():yan.shift();
+    if(!rol)break;
+    atama.push({ad:ISIMLER[botNo++],botMu:true,rol});
+  }
+
+  herkes=[];oyuncu=null;
+  const benimAd=(lobi&&lobi.benimAd)?lobi.benimAd:"SEN";
+  for(const at of atama.sort(()=>Math.random()-.5)){
+    let q=rastgeleYol(),deneme=0;
+    while(deneme<40&&herkes.some(h=>dist(h,q)<3)){q=rastgeleYol();deneme++;}
+    const v=varlik(q.x,q.y,at.rol,at.ad);
+    v.insanMi=!at.botMu;
+    if(v.insanMi)v.hiz=3.3;
+    if(at.ad===benimAd&&!at.botMu){v.oyuncuMu=true;oyuncu=v;}
+    herkes.push(v);
+  }
+  if(!oyuncu){oyuncu=herkes[0];oyuncu.oyuncuMu=true;oyuncu.insanMi=true;} // güvence
+  katilObj=herkes.find(h=>h.rol==="katil");
+  avciObj=herkes.find(h=>h.rol==="avci");
+
+  // Saplantılı hedef ataması (WhatsApp yerine oyun içi not)
+  for(const h of herkes){
+    if(h.rol==="saplantili"){
+      const adaylar2=herkes.filter(k=>k!==h);
+      h.saplantiHedef=adaylar2[ri(0,adaylar2.length-1)];
+      if(h.oyuncuMu)$("ekBilgi").textContent="🎯 Hedefin: "+h.saplantiHedef.ad;
+    }
+  }
+
+  // 7 zarf: 5 dolu (canbagi, vasiyet, sarmasik, kordugum, kadimayin) + 2 boş
+  const gucler=["canbagi","vasiyet","sarmasik","kordugum","kadimayin","bos","bos"].sort(()=>Math.random()-.5);
+  for(let i=0;i<7;i++){
+    let q=rastgeleYol();let deneme=0;
+    while(deneme<40&&(zarflar.some(z=>dist(z,q)<3)||dist(q,oyuncu)<2||(Math.abs(q.x-10)<2&&Math.abs(q.y-10)<2))){q=rastgeleYol();deneme++;}
+    zarflar.push({x:q.x,y:q.y,guc:gucler[i]});
+  }
+  rolHudKur();
+  hudGuncelle();
+  const tanitim={katil:"Kimse kim olduğunu bilmiyor. Sessizce avlan. 🔪",
+    doktor:"Cesetleri bul. Yanlarında kıpırdamadan 5 sn dur. 💉",
+    avci:"Tek mermin var. Emin olmadan sıkma. 🏹",
+    veysel:"Fırsatçısın: Katil burnunun dibindeyken onu 2 sn ŞAŞIRTABİLİRSİN. Zarfların parlamasını uzaktan sezersin. 🃏",
+    stajyer:"Diriltmen 7 sn sürer ve YÜKSEK SESLE geri sayarsın. Katil duyacak. 🩺",
+    muhendis:"Barikatın hazır. Bir yolu 3 dakikaya kadar kapatabilirsin. 🧱",
+    cocuk:"Konuşamazsın ama bir kez TANTANA koparabilirsin: sahte \u0022ölü gördüm\u0022 paniği. Katil seni zor fark eder. 🧒",
+    medyum:"Ölülerin ruhları seninle konuşur. 5 sn çömel, rollerini öğren. 🔮",
+    mezarci:"2 cesedi ortadaki Ayin Bölgesi'ne taşı ve 15 sn'lik ayini tamamla — ölüler geri döner. Ayin sırasında SAVUNMASIZSIN. ⚰️",
+    ihanetci:"Şimdilik masumsun. Katil seni bulursa... taraf değiştirirsin. 🐍",
+    hirsiz:"Kim ölmüş umrunda değil. 3 dolu zarf + 🚪 çıkış = zafer. 💰",
+    saplantili:"Hedefin belli. Onu Katil'den önce SEN öldürmelisin. 🎯"};
+  mesajGoster(tanitim[oyuncu.rol],3.5);
+}
+
+// ---------- HUD ----------
+const $=id=>document.getElementById(id);
+function mesajGoster(m,sn){$("mesaj").textContent=m;$("mesaj").style.opacity=1;mesajZaman=sn||2;}
+function hudGuncelle(){
+  const yasayan=herkes.filter(h=>h.durum==="canli").length;
+  $("yasayan").textContent="Yaşayan: "+yasayan+"/10";
+  let z;
+  if(oyuncu.rol==="hirsiz"){
+    z="✉ dolu: "+oyuncu.doluZarf+"/3"+(oyuncu.doluZarf>=3?" · 🚪 ÇIKIŞI BUL!":"");
+  }else{
+    z="✉ "+oyuncuZarf
+      +(oyuncu.canBagi?" · 🔗Can Bağı":"")
+      +(oyuncu.kordugum?" · 🪢Kördüğüm":"")
+      +(oyuncu.ayinHakki?" · 🕯Kadim Ayin":"")
+      +(oyuncu.calidanGecer&&!CALIDAN_GECENLER.includes(oyuncu.rol)?" · 🌿":"")
+      +(oyuncu.rol==="medyum"?" · 🔮:"+oyuncu.medyumHak:"")
+      +(oyuncu.rol==="avci"?" · 🏹:"+oyuncu.mermi:"");
+  }
+  $("zarflar").textContent=z;
+}
+const ROL_AD={katil:"🔪 KATİL",doktor:"💉 DOKTOR",avci:"🏹 AVCI",veysel:"🃏 VEYSEL",
+  stajyer:"🩺 STAJYER",muhendis:"🧱 MÜHENDİS",cocuk:"🧒 ÇOCUK",medyum:"🔮 MEDYUM",
+  mezarci:"⚰️ MEZARCI",ihanetci:"🐍 İHANETÇİ",hirsiz:"💰 HIRSIZ",
+  saplantili:"🎯 SAPLANTILI"};
+function rolHudKur(){
+  $("rolEtiket").textContent="ROLÜN: "+ROL_AD[oyuncu.rol];
+  const b=$("aksiyon");
+  if(oyuncu.takim==="katil"&&oyuncu.rol!=="ihanetci"||oyuncu.rol==="katil"){b.style.display="flex";b.className="";b.innerHTML="ÖLDÜR<small>yaklaş</small>";}
+  else if(oyuncu.rol==="ihanetci"&&oyuncu.takim==="katil"){b.style.display="flex";b.className="";b.innerHTML="ÖLDÜR<small>yaklaş</small>";}
+  else if(oyuncu.rol==="avci"){b.style.display="flex";b.className="avci";b.innerHTML="ATEŞ<small>mermi: "+oyuncu.mermi+"</small>";}
+  else if(oyuncu.rol==="saplantili"){b.style.display="flex";b.className="";b.innerHTML="ÖLDÜR<small>sadece hedefin</small>";}
+  else if(oyuncu.rol==="mezarci"){b.style.display="flex";b.className="avci";b.innerHTML="TAŞI<small>cesede yaklaş</small>";}
+  else b.style.display="none";
+  // sohbet: çocuk konuşamaz
+  const sb=$("sohbetBtn");
+  sb.style.display="flex";
+  sb.classList.toggle("kapali",oyuncu.rol==="cocuk");
+  // v4: rol yeteneği düğmesi (Tantana / Şaşırtma)
+  const yb=$("yetenekBtn");
+  if(oyuncu.rol==="cocuk"){yb.style.display="flex";yb.innerHTML="🧒 TANTANA<small>1 hak</small>";}
+  else if(oyuncu.rol==="veysel"){yb.style.display="flex";yb.innerHTML="🃏 ŞAŞIRT<small>katile yakınken</small>";}
+  else yb.style.display="none";
+  $("menuBtn").style.display="flex";
+}
+
+// ---------- konuşma balonları / hazır mesajlar ----------
+function balonVer(v,metin){v.balon={metin,omur:3};}
+function yayinla(tip,hedefKisi){
+  if(oyuncu.rol==="cocuk"){mesajGoster("🧒 Çocuk konuşamaz... ağzını açtın ama ses çıkmadı.",2);return;}
+  if(oyuncu.durum!=="canli"||sohbetBekleme>0)return;
+  sohbetBekleme=6;
+  sfx.bagir();
+  // bağırmak yerini belli eder: katil duyar
+  for(const k of herkes){
+    if(k.takim==="katil"&&k.durum==="canli"&&!k.oyuncuMu&&dist(k,oyuncu)<12)k.arastir={x:oyuncu.x,y:oyuncu.y};
+  }
+  if(tip==="gordum"){
+    balonVer(oyuncu,"👁 Ölen birini gördüm!");
+    mesajGoster("📢 Bağırdın: \u0022Ölen birini gördüm!\u0022 — sesin labirentte yankılandı.",2.5);
+    for(const h of herkes){
+      if(h===oyuncu||h.durum!=="canli"||h.takim==="katil")continue;
+      if(dist(h,oyuncu)<9)h.panik=8; // yakındakiler tedirgin olur, bölgeden uzaklaşır
+    }
+  }else if(tip==="suclu"&&hedefKisi){
+    balonVer(oyuncu,"🔪 Öldüren: "+hedefKisi.ad+"!");
+    mesajGoster("📢 \u0022Öldüren "+hedefKisi.ad+"!\u0022 — herkes onu duydu. Avcı da...",3);
+    hedefKisi.suclu=30;
+  }else if(tip==="takip"){
+    balonVer(oyuncu,"🏃 Beni takip et!");
+    let s=0;
+    for(const h of herkes){
+      if(h===oyuncu||h.durum!=="canli"||h.takim==="katil"||h.rol==="hirsiz")continue;
+      if(dist(h,oyuncu)<6){h.takip={omur:15};s++;}
+    }
+    mesajGoster(s>0?"📢 \u0022Beni takip et!\u0022 — "+s+" kişi peşine takıldı.":"📢 Bağırdın ama duyacak kadar yakın kimse yok.",2.5);
+  }
+}
+$("sohbetBtn").addEventListener("click",()=>{
+  if(oyuncu&&oyuncu.rol==="cocuk"){mesajGoster("🧒 Çocuk konuşamaz.",1.5);return;}
+  const p=$("sohbetPanel");
+  p.style.display=p.style.display==="flex"?"none":"flex";
+  $("isimSecim").style.display="none";
+});
+document.querySelectorAll("#sohbetPanel > button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    const t=b.dataset.msj;
+    if(t==="suclu"){
+      const s=$("isimSecim");s.innerHTML="";
+      for(const h of herkes){
+        if(h===oyuncu||h.durum!=="canli")continue;
+        const bt=document.createElement("button");
+        bt.textContent="🔪 "+h.ad;
+        bt.addEventListener("click",()=>{yayinla("suclu",h);$("sohbetPanel").style.display="none";});
+        s.appendChild(bt);
+      }
+      s.style.display="flex";
+    }else{
+      yayinla(t,null);
+      $("sohbetPanel").style.display="none";
+    }
+  });
+});
+
+// ---------- ölüm / diriltme / şahitlik ----------
+function oldur(katil,kurban){
+  if(kurban.durum!=="canli")return;
+  // İHANETÇİ: Katil öldürünce ölmez, taraf değiştirir
+  if(kurban.rol==="ihanetci"&&katil.takim==="katil"&&kurban.takim!=="katil"){
+    kurban.takim="katil";kurban.sahit=false;
+    if(kurban.oyuncuMu){
+      rolHudKur();
+      mesajGoster("🐍 Katil bıçağı sapladı ama... sen İHANETÇİ'sin! Artık onun ortağısın. ÖLDÜR.",4);
+    }else if(katil.oyuncuMu){
+      mesajGoster("🐍 "+kurban.ad+" bir İhanetçiymiş! Ölmedi — artık senin ortağın.",3.5);
+    }
+    hudGuncelle();
+    return;
+  }
+  if(kurban.canBagi){ // Can Bağı: ölümü engeller, Katil 10 sn olduğu yerde sayar
+    kurban.canBagi=false; katil.sersem=10; sfx.canbagi();
+    mesajGoster("🔗 \u0022CAN BAĞI!\u0022 — "+ (kurban.oyuncuMu?"Kartı Katil'e verdin: o 10 saniye saymak zorunda. KAÇ!":kurban.ad+" ölümden döndü!"),3);
+    if(kurban.oyuncuMu)hudGuncelle();
+    return;
+  }
+  kurban.durum="olu"; kurban.yol=[]; kurban.takip=null;
+  if(kurban.tasidigi)kurban.tasidigi=null;
+  // SESSİZ eliminasyon: sadece görenler bilir.
+  for(const h of herkes){
+    if(h===katil||h===kurban||h.durum!=="canli")continue;
+    if(dist(h,kurban)<4.5&&gorusVar(h,kurban)){
+      h.sahit=true;
+      if(h.oyuncuMu)mesajGoster("👁 Cinayete tanık oldun! Katil: "+katil.ad,3.5);
+      else if(h.rol!=="cocuk"&&Math.random()<0.6){
+        // YZ tanık bağırır: "Öldüren X!"
+        setTimeout(()=>{
+          if(!calisiyor||h.durum!=="canli")return;
+          balonVer(h,"🔪 Öldüren: "+katil.ad+"!");
+          katil.suclu=30;
+          if(dist(h,oyuncu)<10)mesajGoster("📢 "+h.ad+": \u0022Öldüren "+katil.ad+"!\u0022",3);
+        },900);
+      }
+    }
+  }
+  // Saplantılı kontrolü: hedefi Katil öldürdüyse hüsran
+  for(const s of herkes){
+    if(s.rol==="saplantili"&&s.saplantiHedef===kurban&&katil!==s){
+      if(s.oyuncuMu)mesajGoster("🎯 HAYIR! Hedefini Katil senden önce aldı... Saplantın yarım kaldı.",3.5);
+    }
+  }
+  // Ayin başlatan öldüyse ayin bozulur
+  if(ayin.durum!=="yok"&&ayin.baslatan===kurban){
+    ayin={durum:"yok",baslatan:null,geri:0,tik:0};
+    mesajGoster("🕯 Ayin başlatan öldü — ayin bozuldu!",3);
+  }
+  if(kurban.oyuncuMu){
+    kurban.hayalet={x:kurban.x,y:kurban.y};
+    tamGorus=0;
+    mesajGoster("Öldürüldün... Ruhun serbestçe gezinebilir; izleyici modunda harita çok daha aydınlık. Belki bir Doktor bedenini bulur.",4.5);
+    aktifIslem=null;
+    $("sohbetPanel").style.display="none";
+  }else if(kurban.insanMi){
+    kurban.hayalet={x:kurban.x,y:kurban.y};
+  }
+  hudGuncelle();
+  bitisKontrol();
+}
+function dirilt(ceset,sessiz){
+  ceset.durum="canli"; ceset.sahit=false; ceset.hayalet=null; sfx.dirildi();
+  mesajGoster(ceset.oyuncuMu?"💉 Dirildin!":"💉 "+ceset.ad+" diriltildi.",2.5);
+  // Saplantılı kuralı: hedef dirilirse saplantı baştan başlar
+  for(const s of herkes){
+    if(s.rol==="saplantili"&&s.saplantiHedef===ceset&&s.saplantiTamam){
+      s.saplantiTamam=false;
+      if(s.oyuncuMu)mesajGoster("🎯 Hedefin DİRİLDİ! Saplantın baştan başladı — onu bir kez daha avlamalısın.",3.5);
+    }
+  }
+  // Avcı dirilirse: silahı devredilmişse özelliğini kaybetmiştir
+  if(ceset.rol==="avci"&&avciObj!==ceset){
+    ceset.mermi=0;
+    if(ceset.oyuncuMu){rolHudKur();mesajGoster("💉 Dirildin ama silahın devredilmiş — mermisiz bir Avcı'sın. Son Vasiyet zarfı seni yeniden doldurur.",3);}
+  }
+  hudGuncelle();
+}
+function ates(avci,hedef){
+  avci.mermi--; sfx.silah();
+  if(avci.oyuncuMu)rolHudKur();
+  if(hedef.rol==="katil"){
+    hedef.durum="olu";
+    saplantiliAniKontrol(avci,hedef);
+    oyunBitir(oyuncu.takim!=="katil","🏹 Avcı Katil'i vurdu! Masumlar kazandı."+(avci.oyuncuMu?" Keskin gözlerin sayesinde.":""));
+  }else if(hedef.takim==="katil"){ // dönmüş İhanetçi
+    hedef.durum="olu";
+    mesajGoster("🏹 Kurşun "+ (hedef.oyuncuMu?"SENİ buldu — İhanetçi'ydin!":hedef.ad+"'i buldu... ve o bir İHANETÇİYMİŞ! Avcı haklıydı."),3.5);
+    hudGuncelle();bitisKontrol();
+  }else{
+    hedef.durum="olu";
+    avci.durum="olu"; // vicdan azabından ölür
+    if(avci.oyuncuMu){
+      mesajGoster("Masum birini vurdun... Vicdanın dayanmadı.",4);
+    }else if(hedef.oyuncuMu){
+      mesajGoster("Avcı seni vurdu! Ama masumdun — Avcı vicdanından öldü.",4);
+    }else mesajGoster("Bir silah sesi... Avcı yanlış kişiyi vurdu. İkisi de düştü.",3);
+    hudGuncelle();
+    bitisKontrol();
+  }
+}
+function saplantiliAniKontrol(oldureN,olen){
+  // Saplantılı hedefini bizzat öldürdü mü?
+  if(oldureN.rol==="saplantili"&&oldureN.saplantiHedef===olen){
+    oldureN.saplantiTamam=true;
+    if(olen.rol==="katil"){
+      oyunBitir(oldureN.oyuncuMu||oyuncu.takim!=="katil",
+        "🎯 Saplantılı hedefini avladı... ve hedef KATİL çıktı! Masumlar ve Saplantılı anında kazandı.");
+      return true;
+    }
+    if(oldureN.oyuncuMu)mesajGoster("🎯 Saplantın tamamlandı. Şimdi masumların kazanmasını sağla.",3);
+  }
+  return false;
+}
+function bitisKontrol(){
+  if(!calisiyor)return;
+  const masumCanli=herkes.some(h=>h.takim!=="katil"&&h.durum==="canli");
+  if(!masumCanli){
+    oyunBitir(oyuncu.takim==="katil","🔪 Katil tarafı herkesi avladı."+(oyuncu.takim==="katil"?" Labirent artık senin.":""));
+  }
+}
+function oyunBitir(kazandi,metin){
+  if(!calisiyor)return;
+  calisiyor=false;
+  muzik.seviye=0;muzik.kisilma=0;
+  if(Net.cevrimici&&lobi&&lobi.hostMu){ // misafirlere sonucu bildir
+    const katilKazandi=(oyuncu.takim==="katil")?kazandi:!kazandi;
+    for(const h of herkes)if(h.insanMi&&!h.oyuncuMu){
+      let kz=(h.takim==="katil")===katilKazandi;
+      if(h.rol==="veysel"&&h.durum==="canli")kz=true;
+      Net.gonder({t:"ozel",kime:h.ad,v:{tip:"son",m:metin,kazandinMi:kz}});
+    }
+  }
+  $("hud").classList.add("gizli");$("aksiyon").style.display="none";$("aksiyon2").style.display="none";
+  $("sohbetBtn").style.display="none";$("sohbetPanel").style.display="none";
+  $("yetenekBtn").style.display="none";$("gordumBtn").style.display="none";
+  $("menuBtn").style.display="none";
+  $("ipucu").classList.add("gizli");
+  $("son").classList.remove("gizli");
+  const b=$("sonBaslik");
+  // Veysel özel: hayattaysa her hâlükârda kazanır
+  if(oyuncu.rol==="veysel"&&oyuncu.durum==="canli"&&!kazandi){
+    kazandi=true;metin+="  🃏 Ama sen Veysel'sin ve hâlâ nefes alıyorsun — kural gereği SEN DE kazandın.";
+  }
+  b.textContent=kazandi?"KAZANDIN":"KAYBETTİN";
+  b.className=kazandi?"iyi":"kotu";
+  $("sonMetin").textContent=metin+"  ·  Rolün: "+ROL_AD[oyuncu.rol];
+}
+
+// ---------- YZ davranışları ----------
+function yolIzle(v,dt){
+  if(!v.yol.length)return false;
+  const h=v.yol[0],dx=h.x-v.x,dy=h.y-v.y,d=Math.hypot(dx,dy);
+  if(d<0.1){v.yol.shift();return true;}
+  const hiz=v.hiz*(v.tasidigi?0.75:1);
+  v.x+=dx/d*hiz*dt;v.y+=dy/d*hiz*dt;v.yon=Math.atan2(dy,dx);
+  if(v.tasidigi){v.tasidigi.x=v.x-Math.cos(v.yon)*0.4;v.tasidigi.y=v.y-Math.sin(v.yon)*0.4;}
+  return true;
+}
+function yzGuncelle(h,dt){
+  if(h.durum!=="canli"||h.oyuncuMu)return;
+  if(h.sersem>0){h.sersem-=dt;return;}
+  if(mezarciAyin&&mezarciAyin.aktif&&mezarciAyin.sahip===h)return; // ayin: kıpırdayamaz
+  if(h.insanMi&&!h.oyuncuMu){uzakInsanGuncelle(h,dt);return;}      // çevrimiçi insan oyuncu
+  h.yolZaman-=dt;
+  if(h.suclu>0)h.suclu-=dt;
+  if(h.panik>0)h.panik-=dt;
+
+  // --- KATİL TAKIMI (Katil + dönmüş İhanetçi) ---
+  if(h.takim==="katil"){
+    h.katilBekleme-=dt;
+    let av=null,enYakin=1e9;
+    for(const k of herkes){
+      if(k===h||k.durum!=="canli"||k.takim==="katil")continue;
+      const d=dist(h,k);
+      const menzil=k.rol==="cocuk"?3.4:6; // v4 Çocuk pasifi: Katil onu çok zor fark eder
+      if(d<menzil&&gorusVar(h,k)&&d<enYakin){av=k;enYakin=d;}
+    }
+    // Ayin geri sayımı varsa katil ayin başlatanı avlamaya koşar
+    if(ayin.durum==="geri"&&ayin.baslatan&&ayin.baslatan.durum==="canli"){
+      if(h.yolZaman<=0){h.yol=yolBul(h,ayin.baslatan,h);h.yolZaman=0.5;}
+      if(dist(h,ayin.baslatan)<0.55&&h.katilBekleme<=0){oldur(h,ayin.baslatan);h.katilBekleme=8;h.yol=[];}
+      yolIzle(h,dt);return;
+    }
+    if(h.arastir&&!av){
+      if(h.yolZaman<=0){h.yol=yolBul(h,h.arastir,h);h.yolZaman=0.8;}
+      if(dist(h,h.arastir)<1){h.arastir=null;h.yol=[];}
+    }else if(av&&h.katilBekleme<=0){
+      if(h.yolZaman<=0){h.yol=yolBul(h,av,h);h.yolZaman=0.4;}
+      if(dist(h,av)<0.55){oldur(h,av);h.katilBekleme=8;h.yol=[];}
+    }else if(!h.yol.length&&h.yolZaman<=0){h.yol=yolBul(h,rastgeleYol(),h);h.yolZaman=1;}
+    yolIzle(h,dt);
+    return;
+  }
+
+  // --- v4: botlar da ceset görünce bildirim düğmesine "basar" ---
+  if(h.takim!=="katil"&&Math.random()<0.008){
+    for(const c of herkes){
+      if(c.durum==="olu"&&!h.gordumBasti[c.ad]&&dist(h,c)<2.4&&gorusVar(h,c)){
+        h.gordumBasti[c.ad]=true;
+        balonVer(h,"👁 Ölü birini gördüm!");
+        globalUyariEkle("📢 "+h.ad+": Ölü birini gördüm!");
+        if(katilObj.durum==="canli"&&!katilObj.oyuncuMu)katilObj.arastir={x:h.x,y:h.y};
+        break;
+      }
+    }
+  }
+
+  // --- ortak: şahitsen ve katil yakındaysa kaç ---
+  if(h.sahit&&katilObj.durum==="canli"&&dist(h,katilObj)<4&&gorusVar(h,katilObj)){
+    if(h.yolZaman<=0){
+      let enIyi=null,enUzak=-1;
+      for(let i=0;i<8;i++){const q=rastgeleYol();const u=dist(q,katilObj);
+        if(u>enUzak){enUzak=u;enIyi=q;}}
+      h.yol=yolBul(h,enIyi,h);h.yolZaman=0.8;
+    }
+    yolIzle(h,dt);
+    if(h.rol==="avci"&&h.mermi>0&&dist(h,katilObj)<3.2&&gorusVar(h,katilObj)){
+      h.nisan+=dt;
+      if(h.nisan>1){ates(h,katilObj);}
+    }else h.nisan=0;
+    return;
+  }
+
+  // --- AVCI: suçlanan birini görürse nişan alır (yanılabilir!) ---
+  if(h.rol==="avci"&&h.mermi>0){
+    let hedefS=null;
+    for(const k of herkes){
+      if(k===h||k.durum!=="canli"||k.suclu<=0)continue;
+      if(dist(h,k)<3.2&&gorusVar(h,k)){hedefS=k;break;}
+    }
+    if(hedefS){
+      h.nisan+=dt;
+      if(h.nisan>1.6){ates(h,hedefS);h.nisan=0;}
+      return; // nişan alırken durur
+    }
+  }
+
+  // --- suçlanan kişiden herkes kaçar ---
+  if(h.takim!=="katil"){
+    for(const k of herkes){
+      if(k===h||k.durum!=="canli"||k.suclu<=0)continue;
+      if(dist(h,k)<4&&gorusVar(h,k)&&h.yolZaman<=0){
+        let enIyi=null,enUzak=-1;
+        for(let i=0;i<6;i++){const q=rastgeleYol();const u=dist(q,k);if(u>enUzak){enUzak=u;enIyi=q;}}
+        h.yol=yolBul(h,enIyi,h);h.yolZaman=1;
+      }
+    }
+  }
+
+  // --- "Beni takip et" ---
+  if(h.takip){
+    h.takip.omur-=dt;
+    if(h.takip.omur<=0)h.takip=null;
+    else{
+      if(dist(h,oyuncu)>1.3){
+        if(h.yolZaman<=0){h.yol=yolBul(h,oyuncu,h);h.yolZaman=0.6;}
+        yolIzle(h,dt);
+      }else h.yol=[];
+      return;
+    }
+  }
+
+  // --- panik: oyuncunun bağırdığı bölgeden uzaklaş ---
+  if(h.panik>0&&h.yolZaman<=0&&dist(h,oyuncu)<7){
+    let enIyi=null,enUzak=-1;
+    for(let i=0;i<6;i++){const q=rastgeleYol();const u=dist(q,oyuncu);if(u>enUzak){enUzak=u;enIyi=q;}}
+    h.yol=yolBul(h,enIyi,h);h.yolZaman=1.2;
+    yolIzle(h,dt);return;
+  }
+
+  // --- DOKTOR / STAJYER / MEDYUM: cesede gider, bekler, diriltir ---
+  if(h.rol==="doktor"||h.rol==="stajyer"||(h.rol==="medyum"&&h.medyumHak>0)){
+    const toplam=h.rol==="stajyer"?7:5;
+    if(!h.hedefCeset||h.hedefCeset.durum!=="olu"){
+      h.hedefCeset=null;h.dirilt=0;
+      for(const c of herkes){
+        if(c.durum==="olu"&&c.takim!=="katil"&&dist(h,c)<6&&gorusVar(h,c)){h.hedefCeset=c;break;}
+      }
+    }
+    if(h.hedefCeset){
+      const c=h.hedefCeset;
+      if(dist(h,c)>0.8){
+        if(h.yolZaman<=0){h.yol=yolBul(h,c,h);h.yolZaman=0.8;}
+        yolIzle(h,dt);h.dirilt=0;
+      }else{
+        h.yol=[];
+        const onceki=h.dirilt;
+        h.dirilt+=dt;
+        // Stajyer YÜKSEK SESLE geri sayar → katil duyar
+        if(h.rol==="stajyer"&&Math.floor(toplam-onceki)!==Math.floor(toplam-h.dirilt)){
+          sfx.sayim();
+          if(dist(h,oyuncu)<9)mesajGoster("🩺 "+h.ad+" bağırıyor: \u0022"+Math.ceil(toplam-h.dirilt)+"!\u0022",1);
+          if(katilObj.durum==="canli"&&!katilObj.oyuncuMu)katilObj.arastir={x:h.x,y:h.y};
+        }
+        if(h.dirilt>=toplam){
+          dirilt(c);h.hedefCeset=null;h.dirilt=0;
+          if(h.rol==="medyum")h.medyumHak=0;
+        }
+      }
+      return;
+    }
+  }
+
+  // --- MEZARCI: ceset görürse taşır ---
+  if(h.rol==="mezarci"){
+    if(h.tasidigi){
+      if(!h.hedefNokta)h.hedefNokta={x:MERKEZ.x,y:MERKEZ.y}; // v4: bot Mezarcı cesedi Ayin Bölgesi'ne taşır
+      if(h.yolZaman<=0){h.yol=yolBul(h,h.hedefNokta,h);h.yolZaman=0.9;}
+      if(dist(h,h.hedefNokta)<1){h.tasidigi=null;h.hedefNokta=null;h.yol=[];
+        if(dist(h,MERKEZ)<1.6&&bolgeCesetleri().length>=2)mezarAyinBaslat(h); // bot da ayini kurabilir
+      }
+      yolIzle(h,dt);return;
+    }else if(Math.random()<0.005){
+      for(const c of herkes){
+        if(c.durum==="olu"&&dist(h,c)<5&&gorusVar(h,c)){h.hedefCeset=c;break;}
+      }
+    }
+    if(h.hedefCeset&&h.hedefCeset.durum==="olu"){
+      if(dist(h,h.hedefCeset)>0.7){
+        if(h.yolZaman<=0){h.yol=yolBul(h,h.hedefCeset,h);h.yolZaman=0.8;}
+        yolIzle(h,dt);return;
+      }else{h.tasidigi=h.hedefCeset;h.hedefCeset=null;sfx.surukle();}
+    }
+  }
+
+  // --- MÜHENDİS: bir noktada barikat kurar ---
+  if(h.rol==="muhendis"&&!h.barikatObj){
+    h.barikatSayac-=dt;
+    if(h.barikatSayac<=0){
+      const cx=Math.round(h.x),cy=Math.round(h.y);
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        if(harita[cy+dy]&&harita[cy+dy][cx+dx]===1&&!barikatVar(cx+dx,cy+dy)){
+          h.barikatObj={x:cx+dx,y:cy+dy,tip:"muhendis",sahip:h,kalan:180};
+          barikatlar.push(h.barikatObj);sfx.barikat();
+          if(dist(h,oyuncu)<8)mesajGoster("🧱 "+h.ad+" bir yolu barikatla kapattı.",2.5);
+          break;
+        }
+      }
+      h.barikatSayac=9999;
+    }
+  }
+
+  // --- HIRSIZ: zarf avı → çıkış ---
+  if(h.rol==="hirsiz"){
+    if(h.doluZarf>=3){
+      if(h.yolZaman<=0){h.yol=yolBul(h,cikis,h);h.yolZaman=0.9;}
+      yolIzle(h,dt);
+      if(dist(h,cikis)<0.7){
+        h.durum="kacti";h.yol=[];
+        mesajGoster("💰 "+h.ad+" (Hırsız) 3 dolu zarfla labirentten KAÇTI! Kendi adına kazandı.",4);
+        hudGuncelle();bitisKontrol();
+      }
+      return;
+    }
+    let enZ=null,enD=1e9;
+    for(const z of zarflar){const d=dist(h,z);if(d<enD){enD=d;enZ=z;}}
+    if(enZ){
+      if(h.yolZaman<=0){h.yol=yolBul(h,enZ,h);h.yolZaman=0.9;}
+      yolIzle(h,dt);
+      if(dist(h,enZ)<0.6){
+        zarflar.splice(zarflar.indexOf(enZ),1);
+        if(enZ.guc!=="bos")h.doluZarf++;
+        if(dist(h,oyuncu)<6)mesajGoster("💰 "+h.ad+" bir zarfı cebine attı...",2);
+      }
+      return;
+    }
+  }
+
+  // --- SAPLANTILI: hedefini avlar ---
+  if(h.rol==="saplantili"&&h.saplantiHedef&&!h.saplantiTamam&&h.saplantiHedef.durum==="canli"){
+    const t=h.saplantiHedef;
+    const d=dist(h,t);
+    if(d<7&&gorusVar(h,t)){
+      if(h.yolZaman<=0){h.yol=yolBul(h,t,h);h.yolZaman=0.5;}
+      if(d<0.55){
+        oldur(h,t);
+        if(t.durum==="olu")saplantiliAniKontrol(h,t);
+        h.yol=[];
+      }
+      yolIzle(h,dt);return;
+    }
+  }
+
+  // --- VEYSEL: çığlık sayacı ---
+  if(h.rol==="veysel"){
+    h.veyselSayac-=dt;
+    if(h.veyselSayac<=0){
+      h.veyselSayac=60; sfx.veysel();
+      veyselPing={x:h.x,y:h.y,omur:1.6};
+      balonVer(h,"🃏 AAAİİĞHHH!");
+      mesajGoster("🃏 Uzaktan tuhaf bir çığlık... (Veysel yine Veysel'lik yaptı)",2.5);
+      if(katilObj.durum==="canli"&&!katilObj.oyuncuMu)katilObj.arastir={x:h.x,y:h.y};
+    }
+  }
+
+  // --- gezinme ---
+  if(!h.yol.length&&h.yolZaman<=0){h.yol=yolBul(h,rastgeleYol(),h);h.yolZaman=1.2;}
+  yolIzle(h,dt);
+}
+
+// ---------- oyuncu ----------
+const kanvas=$("oyun"),ctx=kanvas.getContext("2d");
+let W=0,H=0,DPR=1;
+function boyutla(){DPR=Math.min(2,window.devicePixelRatio||1);
+  W=window.innerWidth;H=window.innerHeight;
+  kanvas.width=W*DPR;kanvas.height=H*DPR;
+  kanvas.style.width=W+"px";kanvas.style.height=H+"px";
+  ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener("resize",boyutla);boyutla();
+
+let joy={aktif:false,bx:0,by:0,dx:0,dy:0,id:null};
+kanvas.addEventListener("touchstart",e=>{sesBaslat();
+  for(const t of e.changedTouches){
+    if(t.clientX<W*0.62&&!joy.aktif)joy={aktif:true,bx:t.clientX,by:t.clientY,dx:0,dy:0,id:t.identifier};
+  }e.preventDefault();},{passive:false});
+kanvas.addEventListener("touchmove",e=>{
+  for(const t of e.changedTouches){
+    if(joy.aktif&&t.identifier===joy.id){
+      joy.dx=clamp((t.clientX-joy.bx)/44,-1,1);joy.dy=clamp((t.clientY-joy.by)/44,-1,1);}
+  }e.preventDefault();},{passive:false});
+kanvas.addEventListener("touchend",e=>{
+  for(const t of e.changedTouches){
+    if(joy.aktif&&t.identifier===joy.id)joy={aktif:false,bx:0,by:0,dx:0,dy:0,id:null};
+  }e.preventDefault();},{passive:false});
+const tuslar={};
+window.addEventListener("keydown",e=>{tuslar[e.key.toLowerCase()]=true;
+  if(e.key===" ")aksiyonYap();
+  if(e.key.toLowerCase()==="e")aksiyon2Yap();
+  if(e.key.toLowerCase()==="q")yetenekYap();
+  if(e.key.toLowerCase()==="f")gordumBas();});
+window.addEventListener("keyup",e=>{tuslar[e.key.toLowerCase()]=false;});
+
+let oyuncuHareketli=false;
+function oyuncuGuncelle(dt){
+  if(oyuncu.durum!=="canli"){ // v4: izleyici (hayalet) serbest dolaşımı
+    if(oyuncu.durum!=="olu")return;
+    if(!oyuncu.hayalet)oyuncu.hayalet={x:oyuncu.x,y:oyuncu.y};
+    let gx=joy.dx,gy=joy.dy;
+    if(tuslar["w"]||tuslar["arrowup"])gy=-1;
+    if(tuslar["s"]||tuslar["arrowdown"])gy=1;
+    if(tuslar["a"]||tuslar["arrowleft"])gx=-1;
+    if(tuslar["d"]||tuslar["arrowright"])gx=1;
+    const bg=Math.hypot(gx,gy);
+    if(bg>0.15){
+      gx/=Math.max(1,bg);gy/=Math.max(1,bg);
+      oyuncu.hayalet.x=clamp(oyuncu.hayalet.x+gx*4.2*dt,0,N-1);
+      oyuncu.hayalet.y=clamp(oyuncu.hayalet.y+gy*4.2*dt,0,N-1);
+    }
+    return;
+  }
+  if(mezarciAyin&&mezarciAyin.aktif&&mezarciAyin.sahip===oyuncu){oyuncuHareketli=false;return;} // ayinde kıpırdanmaz
+  let dx=joy.dx,dy=joy.dy;
+  if(tuslar["w"]||tuslar["arrowup"])dy=-1;
+  if(tuslar["s"]||tuslar["arrowdown"])dy=1;
+  if(tuslar["a"]||tuslar["arrowleft"])dx=-1;
+  if(tuslar["d"]||tuslar["arrowright"])dx=1;
+  const b=Math.hypot(dx,dy);
+  oyuncuHareketli=b>0.15;
+  if(oyuncuHareketli){
+    dx/=Math.max(1,b);dy/=Math.max(1,b);
+    const h=oyuncu.hiz*(oyuncu.tasidigi?0.75:1)*dt;
+    hareketEt(oyuncu,dx*h,0);hareketEt(oyuncu,0,dy*h);
+    oyuncu.yon=Math.atan2(dy,dx);
+    if(oyuncu.tasidigi){
+      oyuncu.tasidigi.x=oyuncu.x-Math.cos(oyuncu.yon)*0.45;
+      oyuncu.tasidigi.y=oyuncu.y-Math.sin(oyuncu.yon)*0.45;
+    }
+  }
+  // zarf toplama
+  for(let i=zarflar.length-1;i>=0;i--){
+    if(dist(oyuncu,zarflar[i])<(oyuncu.rol==="veysel"?1.15:0.6)){
+      const z=zarflar.splice(i,1)[0];oyuncuZarf++;sfx.zarf();
+      zarfAc(z.guc);hudGuncelle();
+    }
+  }
+  // Hırsız çıkışı
+  if(oyuncu.rol==="hirsiz"&&oyuncu.doluZarf>=3&&dist(oyuncu,cikis)<0.8){
+    sfx.kapi();
+    oyunBitir(true,"💰 3 dolu zarfla kapıdan süzüldün. Kim ölmüş, kim kalmış — umrunda değil. Hırsız kendi adına KAZANDI.");
+  }
+}
+function hareketEt(v,dx,dy){
+  const R=0.28;let nx=v.x+dx,ny=v.y+dy,engel=false;
+  for(const [ox,oy] of [[R,R],[-R,R],[R,-R],[-R,-R]]){
+    if(!gecilebilir(Math.round(nx+ox),Math.round(ny+oy),v)){engel=true;break;}
+  }
+  if(!engel){v.x=nx;v.y=ny;}
+}
+function zarfAc(guc){
+  // HIRSIZ zarf güçlerini KULLANAMAZ — sadece dolu/boş sayar
+  if(oyuncu.rol==="hirsiz"){
+    if(guc!=="bos"){oyuncu.doluZarf++;
+      mesajGoster("💰 DOLU zarf! ("+oyuncu.doluZarf+"/3)"+(oyuncu.doluZarf>=3?" — Şimdi 🚪 çıkışı bul!":""),3);}
+    else mesajGoster("💰 Boş zarf... değersiz. Aramaya devam.",2);
+    return;
+  }
+  if(guc==="canbagi"){oyuncu.canBagi=true;sfx.canbagi();
+    mesajGoster("✉ CAN BAĞI! Ekstra can: Katil'i 10 sn durdurur. Ya da bir cesedin başında 3 sn bekleyip kartı ona verebilirsin.",4);}
+  else if(guc==="sarmasik"){
+    if(oyuncu.calidanGecer){mesajGoster("✉ SARMAŞIK SIRRI... ama sen zaten çalıdan geçebiliyorsun. Zarf boşa gitti.",3);}
+    else{oyuncu.calidanGecer=true;
+      mesajGoster("✉ SARMAŞIK SIRRI! Artık çalılardan geçebilirsin. 🌿",3);}}
+  else if(guc==="kordugum"){
+    if(oyuncu.rol==="muhendis"){mesajGoster("✉ KÖRDÜĞÜM... Mühendis için işe yaramaz kağıt parçası.",3);}
+    else{oyuncu.kordugum=true;
+      mesajGoster("✉ KÖRDÜĞÜM! Bir yolu kalıcı kapatabilirsin — ama üzerinden bir daha SEN de geçemezsin. (E / mavi düğme)",4);}}
+  else if(guc==="kadimayin"){oyuncu.ayinHakki=true;
+    mesajGoster("✉ KADİM AYİN! Labirentin ortasındaki taş halkaya git ve ayini başlat. Biri daha halkaya girince 15 sn geri sayım — hayatta kalırsan masumlar ANINDA kazanır. 🕯",5);}
+  else if(guc==="vasiyet"){
+    if(oyuncu.rol==="avci"){oyuncu.mermi++;rolHudKur();
+      mesajGoster("✉ SON VASİYET! Şarjöre +1 mermi. ("+oyuncu.mermi+")",3);}
+    else if(avciObj&&avciObj.durum==="olu"&&oyuncu.takim!=="katil"){
+      oyuncu.vasiyetArar=true;
+      mesajGoster("✉ SON VASİYET! Avcı ölmüş... Cesedini bul, \u0022silahını devralıyorum\u0022 de ve yeni Avcı ol. 🏹",4);}
+    else if(oyuncu.takim==="katil"){
+      mesajGoster("✉ SON VASİYET... İçinde bir mermi var ama senin işine yaramaz. Avcı hâlâ hayatta: "+(avciObj&&avciObj.durum==="canli"?avciObj.ad:"?"),3);}
+    else mesajGoster("✉ SON VASİYET! Bir mermi buldun. Avcı'yı bul ve ona ver — Avcı hâlâ yaşıyor: "+(avciObj?avciObj.ad:"?")+". Ona dokunman yeterli.",4),oyuncu.mermiTasir=true;}
+  else mesajGoster("✉ Zarf boş çıktı. Sadece ganimet.",2.5);
+  hudGuncelle();
+}
+
+// ---------- rol aksiyonları ----------
+$("aksiyon").addEventListener("touchstart",e=>{e.preventDefault();aksiyonYap();},{passive:false});
+$("aksiyon").addEventListener("mousedown",()=>aksiyonYap());
+$("aksiyon2").addEventListener("touchstart",e=>{e.preventDefault();aksiyon2Yap();},{passive:false});
+$("aksiyon2").addEventListener("mousedown",()=>aksiyon2Yap());
+
+function aksiyonHedefi(){
+  let hedef=null,enYakin=1e9;
+  for(const h of herkes){
+    if(h===oyuncu||h.durum!=="canli")continue;
+    const d=dist(oyuncu,h);
+    if(oyuncu.takim==="katil"){
+      if(h.takim!=="katil"&&d<0.8&&d<enYakin){hedef=h;enYakin=d;}
+    }else if(oyuncu.rol==="avci"){
+      const aci=Math.abs(farkAci(Math.atan2(h.y-oyuncu.y,h.x-oyuncu.x),oyuncu.yon));
+      if(d<3.2&&aci<0.62&&gorusVar(oyuncu,h)&&d<enYakin){hedef=h;enYakin=d;}
+    }else if(oyuncu.rol==="saplantili"){
+      if(h===oyuncu.saplantiHedef&&d<0.8){hedef=h;enYakin=d;}
+    }
+  }
+  return hedef;
+}
+function yakinCeset(mesafe){
+  for(const h of herkes){
+    if(h.durum==="olu"&&dist(oyuncu,h)<(mesafe||0.9))return h;
+  }
+  return null;
+}
+function aksiyonYap(){
+  if(!calisiyor||oyuncu.durum!=="canli"||aksiyonBekleme>0)return;
+  if(misafirMod){Net.gonder({t:"yayin",v:{tip:"eylem",e:"aksiyon"}});aksiyonBekleme=0.6;return;}
+  // MEZARCI: taşı / bırak
+  if(oyuncu.rol==="mezarci"){
+    if(oyuncu.tasidigi){oyuncu.tasidigi=null;mesajGoster("⚰️ Cesedi buraya bıraktın.",1.5);sfx.surukle();return;}
+    const c=yakinCeset(0.9);
+    if(!c){mesajGoster("Taşıyacak ceset yok — yaklaş.",1.5);return;}
+    oyuncu.tasidigi=c;sfx.surukle();mesajGoster("⚰️ "+c.ad+"'i kolundan tuttun. Sürüklüyorsun...",2);
+    return;
+  }
+  const hedef=aksiyonHedefi();
+  if(oyuncu.takim==="katil"){
+    if(!hedef){mesajGoster("Kimse menzilde değil — sessizce yaklaş.",1.5);return;}
+    oldur(oyuncu,hedef);aksiyonBekleme=3;
+    if(hedef.durum==="olu")mesajGoster("🔪 "+hedef.ad+" sessizce yere çöktü. Kimse duymadı... belki.",2.5);
+  }else if(oyuncu.rol==="avci"){
+    if(oyuncu.mermi<=0){mesajGoster("Mermin bitti.",1.5);return;}
+    if(!hedef){mesajGoster("Nişan alacak kimse yok — bakışının yönünde ve yakında olmalı.",2);return;}
+    ates(oyuncu,hedef);
+  }else if(oyuncu.rol==="saplantili"){
+    if(!hedef){mesajGoster("🎯 Sadece hedefini öldürebilirsin: "+(oyuncu.saplantiHedef?oyuncu.saplantiHedef.ad:"?")+". Yaklaş.",2);return;}
+    oldur(oyuncu,hedef);aksiyonBekleme=3;
+    if(hedef.durum==="olu"){
+      if(!saplantiliAniKontrol(oyuncu,hedef))
+        mesajGoster("🎯 Hedefini kendi ellerinle aldın. Saplantın dindi... şimdilik.",3);
+    }
+  }
+}
+// İkincil düğme: Mühendis barikatı / Kördüğüm / Kadim Ayin
+function aksiyon2Durum(){
+  if(!oyuncu||oyuncu.durum!=="canli")return null;
+  if(oyuncu.ayinHakki&&dist(oyuncu,MERKEZ)<1.6&&ayin.durum==="yok")return{tip:"ayin",yazi:"AYİN<small>başlat</small>"};
+  if(oyuncu.rol==="mezarci"&&!(mezarciAyin&&mezarciAyin.aktif)&&dist(oyuncu,MERKEZ)<1.6&&bolgeCesetleri().length>=2)
+    return{tip:"mezarAyin",yazi:"AYİN<small>15 sn — savunmasız</small>"};
+  if(oyuncu.rol==="muhendis"){
+    if(oyuncu.barikatObj)return{tip:"barikatAl",yazi:"BARİKAT<small>geri al</small>"};
+    return{tip:"barikatKoy",yazi:"BARİKAT<small>öne koy</small>"};
+  }
+  if(oyuncu.kordugum)return{tip:"kordugum",yazi:"KÖRDÜĞÜM<small>öne koy</small>"};
+  return null;
+}
+function onHucre(){
+  const cx=Math.round(oyuncu.x+Math.cos(oyuncu.yon)*1),cy=Math.round(oyuncu.y+Math.sin(oyuncu.yon)*1);
+  if(cx>=0&&cy>=0&&cx<N&&cy<N&&harita[cy][cx]===1&&!barikatVar(cx,cy)&&!(cx===Math.round(oyuncu.x)&&cy===Math.round(oyuncu.y)))return{x:cx,y:cy};
+  return null;
+}
+function aksiyon2Yap(){
+  if(!calisiyor)return;
+  const d=aksiyon2Durum();
+  if(!d)return;
+  if(misafirMod){Net.gonder({t:"yayin",v:{tip:"eylem",e:"aksiyon2",alt:d.tip}});return;}
+  if(d.tip==="mezarAyin"){mezarAyinBaslat(oyuncu);return;}
+  if(d.tip==="ayin"){
+    ayin={durum:"hazir",baslatan:oyuncu,geri:0,tik:0};
+    sfx.ayin();balonVer(oyuncu,"🕯 AYİN BAŞLATIYORUM!");
+    mesajGoster("🕯 \u0022AYİN BAŞLATIYORUM!\u0022 diye bağırdın. Canlı biri daha halkaya girince geri sayım başlayacak. Katil de duydu...",4);
+    if(katilObj.durum==="canli"&&!katilObj.oyuncuMu)katilObj.arastir={x:oyuncu.x,y:oyuncu.y};
+  }else if(d.tip==="barikatKoy"){
+    const h=onHucre();
+    if(!h){mesajGoster("🧱 Önünde barikat koyacak uygun yol yok.",2);return;}
+    oyuncu.barikatObj={x:h.x,y:h.y,tip:"muhendis",sahip:oyuncu,kalan:180};
+    barikatlar.push(oyuncu.barikatObj);sfx.barikat();
+    mesajGoster("🧱 Yolu kapattın. En fazla 3 dk kapalı kalır. Sadece SEN geçebilirsin.",3);
+  }else if(d.tip==="barikatAl"){
+    barikatlar.splice(barikatlar.indexOf(oyuncu.barikatObj),1);
+    oyuncu.barikatObj=null;sfx.barikat();
+    mesajGoster("🧱 Barikatı geri aldın — başka yere koyabilirsin.",2);
+  }else if(d.tip==="kordugum"){
+    const h=onHucre();
+    if(!h){mesajGoster("🪢 Önünde kapatacak uygun yol yok.",2);return;}
+    barikatlar.push({x:h.x,y:h.y,tip:"kordugum",sahip:oyuncu,kalan:1e9});
+    oyuncu.kordugum=false;sfx.barikat();
+    mesajGoster("🪢 KÖRDÜĞÜM! Yol kalıcı kapandı. Sen bir daha geçemezsin; sadece Mühendis geçebilir.",3.5);
+    hudGuncelle();
+  }
+}
+function aksiyonBtnGuncelle(){
+  const b=$("aksiyon");
+  if(b.style.display!=="none"){
+    if(oyuncu.rol==="mezarci"){
+      const c=oyuncu.tasidigi||yakinCeset(0.9);
+      b.classList.toggle("pasif",!c);
+      b.innerHTML=(oyuncu.tasidigi?"BIRAK":"TAŞI")+"<small>"+(oyuncu.tasidigi?oyuncu.tasidigi.ad:(c?c.ad:"ceset yok"))+"</small>";
+    }else{
+      const hedef=aksiyonHedefi();
+      if(oyuncu.takim==="katil"){
+        b.classList.toggle("pasif",!hedef||aksiyonBekleme>0);
+        b.innerHTML="ÖLDÜR<small>"+(aksiyonBekleme>0?Math.ceil(aksiyonBekleme)+" sn":hedef?hedef.ad:"yaklaş")+"</small>";
+      }else if(oyuncu.rol==="avci"){
+        b.classList.toggle("pasif",!hedef||oyuncu.mermi<=0);
+        b.innerHTML="ATEŞ<small>"+(oyuncu.mermi<=0?"mermi yok":hedef?hedef.ad:"mermi: "+oyuncu.mermi)+"</small>";
+      }else if(oyuncu.rol==="saplantili"){
+        b.classList.toggle("pasif",!hedef);
+        b.innerHTML="ÖLDÜR<small>"+(oyuncu.saplantiTamam?"tamamlandı":hedef?hedef.ad:"🎯 "+(oyuncu.saplantiHedef?oyuncu.saplantiHedef.ad:""))+"</small>";
+      }
+    }
+  }
+  const b2=$("aksiyon2"),d=aksiyon2Durum();
+  if(d){b2.style.display="flex";b2.innerHTML=d.yazi;b2.classList.remove("pasif");}
+  else b2.style.display="none";
+  const yb=$("yetenekBtn");
+  if(yb.style.display!=="none"&&oyuncu){
+    if(oyuncu.rol==="cocuk")yb.classList.toggle("pasif",oyuncu.tantanaHakki<=0||oyuncu.durum!=="canli");
+    else if(oyuncu.rol==="veysel"){
+      yb.classList.toggle("pasif",oyuncu.veyselStunCd>0||oyuncu.durum!=="canli");
+      yb.innerHTML="🃏 ŞAŞIRT<small>"+(oyuncu.veyselStunCd>0?Math.ceil(oyuncu.veyselStunCd)+" sn":"katile yakınken")+"</small>";
+    }
+  }
+}
+
+// ---------- oyuncu ceset etkileşimleri (dur ve bekle mekanikleri) ----------
+function cesetIslemGuncelle(dt){
+  if(oyuncu.durum!=="canli"){aktifIslem=null;return;}
+  const ceset=yakinCeset(0.9);
+  // Vasiyet: Avcı cesedinden silah devri
+  if(oyuncu.vasiyetArar&&ceset&&ceset===herkes.find(h=>h.rol==="avci"&&h.durum==="olu")){
+    oyuncu.vasiyetArar=false;oyuncu.rol="avci";oyuncu.mermi=1;avciObj=oyuncu;
+    rolHudKur();hudGuncelle();
+    mesajGoster("🏹 \u0022Silahını devralıyorum.\u0022 — Artık yeni Avcı SENSİN. Eski Avcı dirilirse mermisiz kalır.",4);
+    return;
+  }
+  // Mermi taşıyan: canlı Avcı'ya dokun
+  if(oyuncu.mermiTasir&&avciObj&&avciObj.durum==="canli"&&dist(oyuncu,avciObj)<0.8){
+    oyuncu.mermiTasir=false;avciObj.mermi++;
+    mesajGoster("🏹 Mermiyi "+avciObj.ad+"'a (Avcı) verdin. Şarjörü +1.",3);
+    return;
+  }
+  // hangi bekleme işlemi mümkün?
+  let islem=null;
+  if(ceset&&!oyuncuHareketli){
+    if(oyuncu.rol==="doktor"&&ceset.takim!=="katil")islem={tip:"dirilt",toplam:5,etiket:"sessiz kal..."};
+    else if(oyuncu.rol==="stajyer"&&ceset.takim!=="katil")islem={tip:"stajyer",toplam:7,etiket:"YÜKSEK SESLE say:"};
+    else if(oyuncu.rol==="medyum"){
+      if(!ceset.rolBilinen)islem={tip:"medyumOgren",toplam:5,etiket:"ruhla konuş..."};
+      else if(oyuncu.medyumHak>0&&ceset.takim!=="katil")islem={tip:"medyumDirilt",toplam:5,etiket:"sessizce dirilt..."};
+    }
+    else if(oyuncu.canBagi&&ceset.takim!=="katil")islem={tip:"canbagi",toplam:3,etiket:"kartı veriyorsun..."};
+  }
+  if(!islem||oyuncuHareketli){
+    if(aktifIslem&&aktifIslem.ilerleme>0&&oyuncuHareketli)mesajGoster("Kıpırdadın — işlem sıfırlandı.",1.5);
+    aktifIslem=null;return;
+  }
+  if(!aktifIslem||aktifIslem.tip!==islem.tip||aktifIslem.hedef!==ceset){
+    aktifIslem={hedef:ceset,ilerleme:0,toplam:islem.toplam,etiket:islem.etiket,tip:islem.tip,sonSayi:99};
+  }
+  const A=aktifIslem;
+  A.ilerleme+=dt;
+  // Stajyer: yüksek sesle geri sayım → Katil DUYAR
+  if(A.tip==="stajyer"){
+    const kalan=Math.ceil(A.toplam-A.ilerleme);
+    if(kalan!==A.sonSayi&&kalan>0){
+      A.sonSayi=kalan;sfx.sayim();
+      balonVer(oyuncu,"🩺 "+kalan+"!");
+      if(katilObj.durum==="canli"&&!katilObj.oyuncuMu)katilObj.arastir={x:oyuncu.x,y:oyuncu.y};
+    }
+  }
+  if(A.ilerleme>=A.toplam){
+    const c=A.hedef;
+    if(A.tip==="dirilt"||A.tip==="stajyer")dirilt(c);
+    else if(A.tip==="medyumOgren"){
+      c.rolBilinen=true;sfx.zarf();
+      mesajGoster("🔮 Ruh fısıldadı... "+c.ad+"'in rolü: "+ROL_AD[c.rol],3.5);
+    }else if(A.tip==="medyumDirilt"){
+      oyuncu.medyumHak=0;dirilt(c);hudGuncelle();
+      mesajGoster("🔮 Tek diriltme hakkını kullandın. "+c.ad+" sessizce geri döndü.",3);
+    }else if(A.tip==="canbagi"){
+      oyuncu.canBagi=false;dirilt(c);
+      balonVer(c,"🔗 CAN BAĞI!");
+      veyselPing={x:c.x,y:c.y,omur:1.6};
+      mesajGoster("🔗 Kartı verdin. "+c.ad+" dirildi ve \u0022CAN BAĞI!\u0022 diye bağırdı — kullanıldığı belli oldu.",3.5);
+      if(katilObj.durum==="canli"&&!katilObj.oyuncuMu)katilObj.arastir={x:c.x,y:c.y};
+      hudGuncelle();
+    }
+    aktifIslem=null;
+  }
+}
+
+// ---------- Kadim Ayin ----------
+function ayinGuncelle(dt){
+  if(ayin.durum==="hazir"){
+    // ikinci canlı biri halkaya girince geri sayım
+    for(const h of herkes){
+      if(h===ayin.baslatan||h.durum!=="canli")continue;
+      if(dist(h,MERKEZ)<1.6){
+        ayin.durum="geri";ayin.geri=15;ayin.tik=15;
+        sfx.ayin();
+        mesajGoster("🕯 İkinci kişi halkaya girdi — AYİN BAŞLADI! 15 saniye hayatta kal!",3);
+        break;
+      }
+    }
+  }else if(ayin.durum==="geri"){
+    ayin.geri-=dt;
+    if(Math.ceil(ayin.geri)!==ayin.tik){ayin.tik=Math.ceil(ayin.geri);sfx.sayim();}
+    if(ayin.baslatan.durum!=="canli"){
+      ayin={durum:"yok",baslatan:null,geri:0,tik:0};
+      return;
+    }
+    if(ayin.geri<=0){
+      oyunBitir(oyuncu.takim!=="katil","🕯 KADİM AYİN tamamlandı! "+(ayin.baslatan.oyuncuMu?"Sen":ayin.baslatan.ad)+" hayatta kaldı — Masumlar ANINDA kazandı.");
+    }
+  }
+}
+
+// ---------- Veysel (oyuncu) ----------
+function oyuncuVeyselGuncelle(dt){
+  if(oyuncu.rol!=="veysel"||oyuncu.durum!=="canli")return;
+  oyuncu.veyselSayac-=dt;
+  if(oyuncu.veyselSayac<=0){
+    oyuncu.veyselSayac=60;sfx.veysel();
+    veyselPing={x:oyuncu.x,y:oyuncu.y,omur:1.6};
+    balonVer(oyuncu,"🃏 AAAİİĞHHH!");
+    mesajGoster("🃏 İstemsizce ÇIĞLIK ATTIN! Katil yerini biliyor!",2.5);
+    if(katilObj.durum==="canli"&&!katilObj.oyuncuMu)katilObj.arastir={x:oyuncu.x,y:oyuncu.y};
+  }
+}
+
+// ---------- v4: Mezarcı Ayini ----------
+function bolgeCesetleri(){return herkes?herkes.filter(h=>h.durum==="olu"&&dist(h,MERKEZ)<1.8):[];}
+function mezarAyinBaslat(v){
+  if(mezarciAyin&&mezarciAyin.aktif)return;
+  if(v.tasidigi)v.tasidigi=null;
+  mezarciAyin={sahip:v,aktif:true,ilerleme:0,toplam:15};
+  v.yol=[];
+  sfx.ayinDavet(); // ürkütücü davet sesi — HERKES duyar
+  globalUyariEkle("⚰️ Gizemli bir ayin başladı... Mezarcı toprağa fısıldıyor.");
+  if(katilObj&&katilObj.durum==="canli"&&!katilObj.oyuncuMu)katilObj.arastir={x:v.x,y:v.y};
+  if(v.oyuncuMu)mesajGoster("⚰️ Ayin başladı — 15 saniye KIPIRDAMA. Tamamlarsan halkadaki ölüler geri döner. Herkes duydu... Katil de.",4);
+}
+function mezarciAyinGuncelle(dt){
+  if(!mezarciAyin||!mezarciAyin.aktif)return;
+  const v=mezarciAyin.sahip;
+  if(v.durum!=="canli"){ // ayin sırasında öldürüldü — savunmasızlığın bedeli
+    mezarciAyin=null;
+    globalUyariEkle("⚰️ Ayin yarıda kesildi...");
+    return;
+  }
+  const onceki=mezarciAyin.ilerleme;
+  mezarciAyin.ilerleme+=dt;
+  if(Math.floor(mezarciAyin.ilerleme)!==Math.floor(onceki))ton(64+mezarciAyin.ilerleme*5,58,0.3,"sine",0.07);
+  if(mezarciAyin.ilerleme>=mezarciAyin.toplam){
+    const cesetler=bolgeCesetleri().slice(0,2);
+    for(const c of cesetler)dirilt(c,true);
+    globalUyariEkle("⚰️ AYİN TAMAMLANDI — "+(cesetler.length?cesetler.map(c=>c.ad).join(" ve ")+" topraktan geri döndü!":"ama halkada ceset kalmamıştı."));
+    if(v.oyuncuMu)mesajGoster("⚰️ Ayin tamamlandı. Ölüler artık sana borçlu.",3);
+    mezarciAyin=null;
+  }
+}
+
+// ---------- v4: küresel bildirim şeridi ----------
+function globalUyariEkle(metin){
+  globalUyariSirasi.push(metin);
+  if(Net.cevrimici&&lobi&&lobi.hostMu)Net.gonder({t:"yayin",v:{tip:"duyuru",m:metin}});
+}
+function globalUyariGuncelle(dt){
+  const el=$("globalUyari");
+  if(globalUyariZaman>0){
+    globalUyariZaman-=dt;
+    if(globalUyariZaman<=0)el.classList.remove("acik");
+    return;
+  }
+  if(globalUyariSirasi.length&&!el.classList.contains("acik")){
+    el.textContent=globalUyariSirasi.shift();
+    el.classList.add("acik");
+    globalUyariZaman=3.4;
+  }
+}
+
+// ---------- v4: "Ölü birini gördüm" sistemi ----------
+// Buton normalde gizlidir; oyuncu bir cesedin tetikleme alanına girip onu
+// GÖRDÜĞÜNDE belirir. Basılınca TÜM oyunculara bildirim gider.
+function yakindakiYeniCeset(){
+  if(!oyuncu||oyuncu.durum!=="canli"||!herkes)return null;
+  for(const h of herkes){
+    if(h.durum!=="olu"||oyuncu.gordumBasti[h.ad])continue;
+    if(dist(oyuncu,h)<2.4&&gorusVar(oyuncu,h))return h;
+  }
+  return null;
+}
+function gordumGuncelle(){
+  $("gordumBtn").style.display=(calisiyor&&yakindakiYeniCeset())?"block":"none";
+}
+function gordumBas(){
+  if(!calisiyor)return;
+  const c=yakindakiYeniCeset();
+  if(!c)return;
+  oyuncu.gordumBasti[c.ad]=true;
+  $("gordumBtn").style.display="none";
+  if(misafirMod){Net.gonder({t:"yayin",v:{tip:"eylem",e:"gordum"}});return;}
+  sfx.bagir();
+  balonVer(oyuncu,"👁 Ölü birini gördüm!");
+  globalUyariEkle("📢 "+oyuncu.ad+": Ölü birini gördüm!");
+  for(const h of herkes){ // katil sese gelir, yakındaki masumlar tedirgin olur
+    if(h===oyuncu||h.durum!=="canli")continue;
+    if(h.takim==="katil"&&!h.oyuncuMu)h.arastir={x:oyuncu.x,y:oyuncu.y};
+    else if(dist(h,oyuncu)<9)h.panik=8;
+  }
+  if(oyuncu.rol==="doktor"||oyuncu.rol==="stajyer"||oyuncu.rol==="medyum"){ // canlandırıcı sezgisi
+    tamGorus=3;
+    mesajGoster("💉 Ölüme tanıklık sezgilerini açtı — 3 saniye TÜM harita gözünün önünde!",3);
+  }
+}
+$("gordumBtn").addEventListener("touchstart",e=>{e.preventDefault();gordumBas();},{passive:false});
+$("gordumBtn").addEventListener("mousedown",()=>gordumBas());
+
+// ---------- v4: rol yetenekleri (Çocuk: Tantana · Veysel: Şaşırtma) ----------
+function yetenekYap(){
+  if(!calisiyor||!oyuncu||oyuncu.durum!=="canli")return;
+  if(misafirMod){Net.gonder({t:"yayin",v:{tip:"eylem",e:"yetenek"}});return;}
+  if(oyuncu.rol==="cocuk")tantanaYap(oyuncu);
+  else if(oyuncu.rol==="veysel")veyselSasirt(oyuncu);
+}
+function tantanaYap(v){
+  if(v.tantanaHakki<=0){if(v.oyuncuMu)mesajGoster("🧒 Tantana hakkını kullandın.",1.5);return;}
+  v.tantanaHakki=0;
+  sfx.tantana(); // sesler birbirine karışır
+  const adaylar=herkes.filter(h=>h!==v&&h.durum==="canli");
+  const sahte=adaylar.length?adaylar[ri(0,adaylar.length-1)].ad:"???";
+  globalUyariEkle("📢 "+sahte+": Ölü birini gördüm!"); // SAHTE uyarı — 3 sn şeritte kalır
+  for(const h of herkes){ // Katil'in dikkati rastgele dağılır, masumlar panikler
+    if(h.durum!=="canli"||h===v)continue;
+    if(h.takim==="katil"&&!h.oyuncuMu)h.arastir=rastgeleYol();
+    else if(Math.random()<0.6)h.panik=5;
+  }
+  if(v.oyuncuMu){mesajGoster("🧒 TANTANA! Sahte bir çığlık labirenti sardı — herkes şaşkın, Katil yanlış yere koşuyor.",3);}
+}
+function veyselSasirt(v){
+  if(v.veyselStunCd>0){if(v.oyuncuMu)mesajGoster("🃏 Henüz toparlanamadın ("+Math.ceil(v.veyselStunCd)+" sn).",1.5);return;}
+  let hedefK=null;
+  for(const h of herkes){
+    if(h.durum!=="canli"||h.takim!=="katil"||h===v)continue;
+    if(dist(v,h)<2.2&&gorusVar(v,h)){hedefK=h;break;}
+  }
+  if(!hedefK){if(v.oyuncuMu)mesajGoster("🃏 Şaşırtacak kimse yok — bu numara Katil burnunun dibindeyken işler.",2);return;}
+  hedefK.sersem=2;hedefK.yol=[];
+  v.veyselStunCd=45;
+  sfx.veysel();
+  balonVer(v,"🃏 ŞUNA BAK!!");
+  if(v.oyuncuMu)mesajGoster("🃏 \u0022ŞUNA BAK!\u0022 — Katil 2 saniye donakaldı. KAÇ!",2.5);
+}
+$("yetenekBtn").addEventListener("touchstart",e=>{e.preventDefault();yetenekYap();},{passive:false});
+$("yetenekBtn").addEventListener("mousedown",()=>yetenekYap());
+
+// ---------- çevre ----------
+function citirtiGuncelle(dt){
+  citirtiZamani-=dt;
+  if(citirtiZamani>0)return;
+  citirtiZamani=rnd(20,38);
+  if(oyuncu.durum!=="canli")return;
+  if(katilObj.durum==="canli"&&dist(katilObj,oyuncu)<6)return; // gerçek tehlikeyi maskeleme
+  let nokta=null;
+  for(let i=0;i<30;i++){
+    const a=rnd(0,6.28),r=rnd(3,5);
+    const x=Math.round(oyuncu.x+Math.cos(a)*r),y=Math.round(oyuncu.y+Math.sin(a)*r);
+    if(gecilebilir(x,y,null)){nokta={x,y};break;}
+  }
+  if(!nokta)return;
+  sfx.citirti();mesajGoster("çıt.",1.2);
+  setTimeout(()=>{
+    if(!calisiyor)return;
+    const yon=rnd(0,6.28);
+    fareler.push({x:nokta.x,y:nokta.y,vx:Math.cos(yon)*3.4,vy:Math.sin(yon)*3.4,omur:1.5});
+    sfx.fare();mesajGoster("...sadece bir fare.",1.6);
+  },600);
+}
+function simsekGuncelle(dt){
+  simsekZamani-=dt;
+  if(simsekAktif>0)simsekAktif-=dt;
+  if(simsekZamani<=2&&!gumburtuVerildi){gumburtuVerildi=true;sfx.gumburtu();mesajGoster("uzaktan bir gümbürtü...",1.6);}
+  if(simsekZamani<=0){simsekAktif=0.5;sfx.simsek();simsekZamani=rnd(25,45);gumburtuVerildi=false;}
+}
+function barikatGuncelle(dt){
+  for(let i=barikatlar.length-1;i>=0;i--){
+    const b=barikatlar[i];
+    if(b.tip==="muhendis"){
+      b.kalan-=dt;
+      if(b.kalan<=0){
+        if(b.sahip)b.sahip.barikatObj=null;
+        barikatlar.splice(i,1);
+        if(b.sahip===oyuncu)mesajGoster("🧱 3 dakika doldu — barikatın kalktı.",2.5);
+      }
+    }
+  }
+}
+
+// ---------- çizim ----------
+let hucre=64,kamX=0,kamY=0;
+function ciz(){
+  hucre=Math.max(48,Math.min(W,H)/8.5);
+  const goz=(oyuncu.durum==="olu"&&oyuncu.hayalet)?oyuncu.hayalet:oyuncu; // izleyici kamerası
+  kamX=clamp(goz.x*hucre-W/2,-hucre,N*hucre-W+hucre);
+  kamY=clamp(goz.y*hucre-H/2,-hucre,N*hucre-H+hucre);
+  ctx.fillStyle="#0A0F0B";ctx.fillRect(0,0,W,H);
+  const px=x=>x*hucre-kamX,py=y=>y*hucre-kamY;
+
+  const x0=Math.max(0,Math.floor(kamX/hucre)-1),x1=Math.min(N-1,Math.ceil((kamX+W)/hucre)+1);
+  const y0=Math.max(0,Math.floor(kamY/hucre)-1),y1=Math.min(N-1,Math.ceil((kamY+H)/hucre)+1);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const v=harita[y][x],X=px(x-0.5),Y=py(y-0.5);
+    if(v===0){
+      ctx.fillStyle="#141C16";ctx.fillRect(X,Y,hucre+1,hucre+1);
+      ctx.fillStyle="#1C2A20";
+      ctx.beginPath();ctx.arc(X+hucre*0.3,Y+hucre*0.35,hucre*0.2,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(X+hucre*0.72,Y+hucre*0.68,hucre*0.24,0,7);ctx.fill();
+      ctx.fillStyle="#24352A";
+      ctx.beginPath();ctx.arc(X+hucre*0.6,Y+hucre*0.25,hucre*0.14,0,7);ctx.fill();
+    }else if(v===2){ // çalılık
+      ctx.fillStyle="#131B15";ctx.fillRect(X,Y,hucre+1,hucre+1);
+      ctx.fillStyle="#2E4636";
+      for(let i=0;i<4;i++){
+        ctx.beginPath();
+        ctx.arc(X+hucre*(0.25+((x*7+y*13+i*5)%50)/100),Y+hucre*(0.25+((x*11+y*3+i*7)%50)/100),hucre*0.16,0,7);
+        ctx.fill();
+      }
+    }else{
+      ctx.fillStyle="#131B15";ctx.fillRect(X,Y,hucre+1,hucre+1);
+    }
+  }
+
+  // Kadim Ayin halkası (ortada taş çember)
+  {
+    const X=px(MERKEZ.x),Y=py(MERKEZ.y);
+    ctx.strokeStyle=ayin.durum==="geri"?"rgba(216,210,107,.85)":"rgba(183,139,209,.4)";
+    ctx.lineWidth=ayin.durum==="geri"?5:3;
+    ctx.setLineDash([hucre*0.18,hucre*0.12]);
+    ctx.beginPath();ctx.arc(X,Y,hucre*1.4,0,7);ctx.stroke();
+    ctx.setLineDash([]);
+    if(ayin.durum!=="yok"){
+      ctx.fillStyle="var(--simsek)";ctx.fillStyle="#D8D26B";
+      ctx.font="700 "+Math.round(hucre*0.32)+"px system-ui";
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText(ayin.durum==="geri"?"🕯 "+Math.ceil(ayin.geri):"🕯",X,Y);
+    }
+  }
+
+  // çıkış kapısı
+  if(cikis){
+    ctx.font=hucre*0.42+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("🚪",px(cikis.x),py(cikis.y));
+  }
+
+  // barikatlar
+  for(const b of barikatlar){
+    const X=px(b.x-0.5),Y=py(b.y-0.5);
+    ctx.fillStyle=b.tip==="kordugum"?"rgba(183,139,209,.28)":"rgba(123,166,201,.25)";
+    ctx.fillRect(X+2,Y+2,hucre-4,hucre-4);
+    ctx.font=hucre*0.4+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(b.tip==="kordugum"?"🪢":"🧱",px(b.x),py(b.y));
+  }
+
+  // zarflar
+  for(const z of zarflar){ // v4: zarflar hafifçe parlar — genel görünürlük arttı
+    const zg=ctx.createRadialGradient(px(z.x),py(z.y),2,px(z.x),py(z.y),hucre*0.55);
+    zg.addColorStop(0,"rgba(216,210,107,.5)");zg.addColorStop(1,"rgba(216,210,107,0)");
+    ctx.fillStyle=zg;ctx.beginPath();ctx.arc(px(z.x),py(z.y),hucre*0.55,0,7);ctx.fill();
+  }
+  ctx.fillStyle="#E8E4D8";
+  ctx.font=hucre*0.34+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+  for(const z of zarflar)ctx.fillText("✉",px(z.x),py(z.y));
+
+  // fareler
+  for(const f of fareler){
+    ctx.fillStyle="#9A948A";
+    ctx.beginPath();ctx.ellipse(px(f.x),py(f.y),hucre*0.09,hucre*0.055,Math.atan2(f.vy,f.vx),0,7);ctx.fill();
+  }
+
+  // karakterler
+  ctx.font="600 "+Math.round(hucre*0.17)+"px system-ui";
+  for(const h of herkes){
+    if(h.durum==="kacti")continue;
+    const X=px(h.x),Y=py(h.y);
+    const yakin=oyuncu.durum==="olu"||dist(h,goz)<4.2||simsekAktif>0||tamGorus>0;
+    if(h.durum==="olu"){
+      ctx.fillStyle="#4A5560";
+      ctx.beginPath();ctx.ellipse(X,Y+hucre*0.06,hucre*0.24,hucre*0.14,0,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(X,Y-hucre*0.08,hucre*0.13,0,7);ctx.fill();
+      if(yakin){ctx.fillStyle="#7B8794";
+        ctx.fillText("✝ "+h.ad+(h.rolBilinen&&oyuncu.rol==="medyum"?" ("+ROL_AD[h.rol]+")":""),X,Y+hucre*0.42);}
+    }else{
+      ctx.fillStyle=h.oyuncuMu?"#E8E4D8":"#B9B4A6";
+      ctx.beginPath();ctx.arc(X,Y,hucre*0.22,0,7);ctx.fill();
+      ctx.fillStyle="#111";
+      ctx.beginPath();ctx.arc(X+Math.cos(h.yon)*hucre*0.09,Y+Math.sin(h.yon)*hucre*0.09,hucre*0.07,0,7);ctx.fill();
+      if(h.oyuncuMu){
+        ctx.strokeStyle="rgba(232,228,216,.45)";ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(X,Y,hucre*0.3,0,7);ctx.stroke();
+      }
+      if(h.suclu>0&&yakin){
+        ctx.strokeStyle="rgba(194,75,75,.7)";ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(X,Y,hucre*0.32,0,7);ctx.stroke();
+      }
+      if(yakin){ctx.fillStyle="rgba(232,228,216,.85)";ctx.fillText(h.ad,X,Y-hucre*0.46);} // v4: isim kafanın ÜSTÜNDE
+    }
+    // konuşma balonu
+    if(h.balon&&(yakin||h.oyuncuMu||dist(h,oyuncu)<9)){
+      ctx.font="600 13px system-ui";
+      const m=h.balon.metin,gw=ctx.measureText(m).width+16;
+      const bx=X-gw/2,by=Y-hucre*0.75;
+      ctx.fillStyle="rgba(10,14,11,.88)";
+      ctx.strokeStyle="rgba(232,228,216,.35)";ctx.lineWidth=1;
+      ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(bx,by-20,gw,26,8);else ctx.rect(bx,by-20,gw,26);
+      ctx.fill();ctx.stroke();
+      ctx.fillStyle="#E8E4D8";
+      ctx.fillText(m,X,by-7);
+      ctx.font="600 "+Math.round(hucre*0.17)+"px system-ui";
+    }
+  }
+
+  // Veysel / bağırış halkası
+  if(veyselPing){
+    const r=(1.6-veyselPing.omur)*hucre*4;
+    ctx.strokeStyle="rgba(183,139,209,"+(veyselPing.omur/1.6*0.8)+")";
+    ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(px(veyselPing.x),py(veyselPing.y),r,0,7);ctx.stroke();
+  }
+
+  // karanlık — v4: genel ambient yükseltildi; ölüler (izleyici) çok daha aydınlık görür
+  if(tamGorus>0){ // canlandırıcı sezgisi: kısa süreli tam görüş
+    ctx.fillStyle="rgba(216,230,214,"+(0.10*Math.min(1,tamGorus*3)).toFixed(3)+")";
+    ctx.fillRect(0,0,W,H);
+  }else if(simsekAktif<=0){
+    const izleyici=oyuncu.durum==="olu";
+    const gr=izleyici?9.5:(oyuncu.takim==="katil"?4.6:4.2);
+    const kX=px(goz.x),kY=py(goz.y);
+    const ort=ctx.createRadialGradient(kX,kY,hucre*(izleyici?3:1.5),kX,kY,hucre*gr);
+    ort.addColorStop(0,"rgba(4,6,5,0)");
+    ort.addColorStop(1,"rgba(4,6,5,"+(izleyici?0.35:0.88)+")");
+    ctx.fillStyle=ort;ctx.fillRect(0,0,W,H);
+  }else{
+    ctx.fillStyle="rgba(216,210,107,"+(0.12*Math.min(1,simsekAktif*4))+")";
+    ctx.fillRect(0,0,W,H);
+  }
+  // v4 Veysel pasifi: zarf parlamaları karanlığı deler — uzaktan algılanır
+  if(oyuncu.rol==="veysel"&&oyuncu.durum==="canli"){
+    for(const z of zarflar){
+      if(dist(oyuncu,z)>9)continue;
+      const vg=ctx.createRadialGradient(px(z.x),py(z.y),1,px(z.x),py(z.y),hucre*0.4);
+      vg.addColorStop(0,"rgba(216,210,107,.85)");vg.addColorStop(1,"rgba(216,210,107,0)");
+      ctx.fillStyle=vg;ctx.beginPath();ctx.arc(px(z.x),py(z.y),hucre*0.4,0,7);ctx.fill();
+    }
+  }
+  // v4: hayalet imleci (izleyici modunda kendi ruhun)
+  if(oyuncu.durum==="olu"&&oyuncu.hayalet){
+    ctx.strokeStyle="rgba(232,228,216,.55)";ctx.lineWidth=2;
+    ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.arc(px(oyuncu.hayalet.x),py(oyuncu.hayalet.y),hucre*0.2,0,7);ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // gerilim kızıllığı: müzik seviyesi yükselince ekran kenarları kızarır
+  if(muzik.seviye>0.35&&oyuncu.durum==="canli"){
+    const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.7);
+    g.addColorStop(0,"rgba(194,75,75,0)");
+    g.addColorStop(1,"rgba(194,75,75,"+(0.22*(muzik.seviye-0.35))+")");
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  }
+
+  // işlem halkası (diriltme / medyum / can bağı)
+  if(aktifIslem&&aktifIslem.ilerleme>0){
+    const A=aktifIslem,X=px(A.hedef.x),Y=py(A.hedef.y);
+    ctx.strokeStyle=A.tip==="medyumOgren"?"#B78BD1":"#6FA36F";ctx.lineWidth=5;
+    ctx.beginPath();ctx.arc(X,Y,hucre*0.42,-Math.PI/2,-Math.PI/2+A.ilerleme/A.toplam*6.28);ctx.stroke();
+    ctx.fillStyle=A.tip==="medyumOgren"?"#B78BD1":"#6FA36F";ctx.font="700 15px system-ui";
+    ctx.textAlign="center";
+    ctx.fillText(A.etiket+" "+Math.ceil(A.toplam-A.ilerleme),W/2,H*0.6);
+    ctx.font="600 "+Math.round(hucre*0.17)+"px system-ui";
+  }
+
+  // v4: Mezarcı ayini ilerleme halkası
+  if(mezarciAyin&&mezarciAyin.aktif){
+    const mv=mezarciAyin.sahip,mX=px(mv.x),mY=py(mv.y);
+    ctx.strokeStyle="#B78BD1";ctx.lineWidth=5;
+    ctx.beginPath();ctx.arc(mX,mY,hucre*0.5,-Math.PI/2,-Math.PI/2+mezarciAyin.ilerleme/mezarciAyin.toplam*6.28);ctx.stroke();
+    ctx.fillStyle="#B78BD1";ctx.font="700 15px system-ui";ctx.textAlign="center";
+    ctx.fillText("⚰️ ayin... "+Math.ceil(mezarciAyin.toplam-mezarciAyin.ilerleme),W/2,H*0.68);
+    ctx.font="600 "+Math.round(hucre*0.17)+"px system-ui";
+  }
+
+  if(oyuncu.durum==="olu"){ // izleyici tonu — v4: çok daha açık
+    ctx.fillStyle="rgba(120,135,150,0.10)";ctx.fillRect(0,0,W,H);
+  }
+  if(joy.aktif){
+    ctx.strokeStyle="rgba(232,228,216,.25)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(joy.bx,joy.by,44,0,7);ctx.stroke();
+    ctx.fillStyle="rgba(232,228,216,.35)";
+    ctx.beginPath();ctx.arc(joy.bx+joy.dx*44,joy.by+joy.dy*44,18,0,7);ctx.fill();
+  }
+}
+
+// ---------- döngü ----------
+let sonZaman=0;
+function dongu(t){
+  requestAnimationFrame(dongu);
+  const dt=Math.min(0.05,(t-sonZaman)/1000)||0.016;sonZaman=t;
+  muzikGuncelle(dt);
+  sesGuncelle(dt);
+  globalUyariGuncelle(dt); // bildirim şeridi oyun bitse de akar
+  if(!calisiyor)return;
+
+  if(misafirMod){ // --- çevrimiçi misafir: simülasyon host'ta; burada tahmin+çizim ---
+    sure-=dt;
+    if(mesajZaman>0){mesajZaman-=dt;if(mesajZaman<=0)$("mesaj").style.opacity=0;}
+    oyuncuGuncelle(dt); // yerel tahmin (host kesin konumla yumuşakça düzeltir)
+    for(const h of herkes){
+      if(!h.oyuncuMu&&h.hx!==undefined){
+        h.x+=(h.hx-h.x)*Math.min(1,dt*10);h.y+=(h.hy-h.y)*Math.min(1,dt*10);
+        if(h.ho!==undefined)h.yon=h.ho;
+      }
+      if(h.balon){h.balon.omur-=dt;if(h.balon.omur<=0)h.balon=null;}
+    }
+    karePayZaman-=dt;
+    if(karePayZaman<=0){
+      karePayZaman=1/15;
+      let gdx=joy.dx||((tuslar["d"]||tuslar["arrowright"]?1:0)-(tuslar["a"]||tuslar["arrowleft"]?1:0));
+      let gdy=joy.dy||((tuslar["s"]||tuslar["arrowdown"]?1:0)-(tuslar["w"]||tuslar["arrowup"]?1:0));
+      Net.gonder({t:"yayin",v:{tip:"girdi",dx:gdx,dy:gdy}});
+    }
+    if(tamGorus>0)tamGorus-=dt;
+    gordumGuncelle();
+    const mdk=Math.floor(Math.max(0,sure)/60),msn=Math.floor(Math.max(0,sure)%60);
+    $("sure").textContent=mdk+":"+String(msn).padStart(2,"0");
+    aksiyonBtnGuncelle();ciz();
+    return;
+  }
+
+  sure-=dt;
+  if(sure<=0){
+    const katilYasiyor=katilObj.durum==="canli";
+    if(oyuncu.takim==="katil")oyunBitir(false,"Süre doldu — herkesi avlayamadın. Masumlar şafağı gördü.");
+    else if(oyuncu.rol==="hirsiz")oyunBitir(false,"Süre doldu — zarfları toplayıp kaçamadın. Hırsız için tek zafer kaçıştır.");
+    else if(oyuncu.rol==="saplantili"&&!oyuncu.saplantiTamam)
+      oyunBitir(false,"Süre doldu. Masumlar hayatta kaldı ama SEN hedefini bizzat öldüremedin — saplantın seni yedi bitirdi.");
+    else oyunBitir(oyuncu.durum==="canli"||herkes.some(h=>h.takim!=="katil"&&h.durum==="canli"),
+      katilYasiyor?"Süre doldu! Katil ("+katilObj.ad+") hâlâ aranızdaydı ama şafak söktü — Masumlar kazandı.":"Masumlar kazandı.");
+    return;
+  }
+  if(aksiyonBekleme>0)aksiyonBekleme-=dt;
+  if(sohbetBekleme>0)sohbetBekleme-=dt;
+  if(tamGorus>0)tamGorus-=dt;
+  if(oyuncu.veyselStunCd>0)oyuncu.veyselStunCd-=dt;
+  if(mesajZaman>0){mesajZaman-=dt;if(mesajZaman<=0)$("mesaj").style.opacity=0;}
+  if(veyselPing){veyselPing.omur-=dt;if(veyselPing.omur<=0)veyselPing=null;}
+  for(const h of herkes){if(h.balon){h.balon.omur-=dt;if(h.balon.omur<=0)h.balon=null;}}
+
+  oyuncuGuncelle(dt);
+  cesetIslemGuncelle(dt);
+  oyuncuVeyselGuncelle(dt);
+  ayinGuncelle(dt);
+  for(const h of herkes)yzGuncelle(h,dt);
+  citirtiGuncelle(dt);
+  simsekGuncelle(dt);
+  barikatGuncelle(dt);
+  mezarciAyinGuncelle(dt);
+  gordumGuncelle();
+  if(Net.cevrimici&&lobi&&lobi.hostMu){ // 10 Hz durum yayını (host-otoriter)
+    karePayZaman-=dt;
+    if(karePayZaman<=0){
+      karePayZaman=0.1;
+      Net.gonder({t:"yayin",v:{tip:"kare",sure:Math.round(sure*10)/10,
+        v:herkes.map(h=>({a:h.ad,x:Math.round(h.x*100)/100,y:Math.round(h.y*100)/100,o:Math.round(h.yon*100)/100,d:h.durum})),
+        z:zarflar.map(z=>({x:z.x,y:z.y})),
+        b:barikatlar.map(b2=>({x:b2.x,y:b2.y,t:b2.tip}))}});
+    }
+  }
+  for(const f of fareler){f.x+=f.vx*dt;f.y+=f.vy*dt;f.omur-=dt;}
+  fareler=fareler.filter(f=>f.omur>0);
+
+  const dk=Math.floor(Math.max(0,sure)/60),sn=Math.floor(Math.max(0,sure)%60);
+  $("sure").textContent=dk+":"+String(sn).padStart(2,"0");
+  aksiyonBtnGuncelle();
+  ciz();
+}
+requestAnimationFrame(dongu);
+
+// ---------- v4: ana menü / oda / lobi ----------
+function kodUret(){const K="ABCDEFGHJKLMNPRSTUVYZ23456789";let k="";for(let i=0;i<6;i++)k+=K[ri(0,K.length-1)];return k;}
+function lobiCiz(){
+  if(!lobi)return;
+  $("lobiKod").textContent=lobi.kod||"------";
+  const L=$("lobiListe");L.innerHTML="";
+  const gercek=lobi.oyuncular.filter(o=>!o.botMu);
+  for(const o of gercek){
+    const d=document.createElement("div");
+    d.innerHTML="<span>👤 "+o.ad+(o.ad===lobi.benimAd?" <b>(sen)</b>":"")+"</span><span>"+(o.hostMu?"👑":"")+"</span>";
+    L.appendChild(d);
+  }
+  const botSayi=Math.max(0,10-gercek.length);
+  const d=document.createElement("div");d.className="bot";
+  d.innerHTML="<span>🤖 "+botSayi+" AI bot</span><span>otomatik</span>";
+  L.appendChild(d);
+  $("oyunBaslatBtn").style.display=lobi.hostMu?"block":"none";
+}
+function menuGoster(){
+  calisiyor=false;misafirMod=false;mezarciAyin=null;tamGorus=0;
+  $("son").classList.add("gizli");$("lobiEkran").classList.add("gizli");
+  $("hud").classList.add("gizli");$("ipucu").classList.add("gizli");
+  $("aksiyon").style.display="none";$("aksiyon2").style.display="none";
+  $("yetenekBtn").style.display="none";$("sohbetBtn").style.display="none";
+  $("sohbetPanel").style.display="none";$("menuBtn").style.display="none";
+  $("gordumBtn").style.display="none";$("cikisOnay").style.display="none";
+  $("globalUyari").classList.remove("acik");globalUyariSirasi=[];globalUyariZaman=0;
+  $("baslangic").classList.remove("gizli");
+  if(Net.ws){try{Net.ws.close();}catch(e){}Net.ws=null;Net.cevrimici=false;}
+  lobi=null;
+}
+function adAl(){
+  const ad=$("takmaAd").value.trim().slice(0,12);
+  if(!ad){mesajGoster("⚠ Önce bir takma ad yazmalısın — bu isim lobide ve kafanın üstünde görünür.",2.5);$("takmaAd").focus();return null;}
+  return ad;
+}
+
+// ---------- v4: ağ katmanı ----------
+// Yerel mod: oda tek cihazda kurulur, eksikler bot olur (tam işlevsel).
+// Çevrimiçi mod: ekteki sunucu.js rölesi üzerinden host-otoriter senkron (beta).
+const Net={ws:null,cevrimici:false,
+  baglan(url,sonra,hata){
+    try{
+      this.ws=new WebSocket(url);
+      this.ws.onopen=()=>{this.cevrimici=true;sonra();};
+      this.ws.onerror=()=>{if(!this.cevrimici)hata("Sunucuya bağlanılamadı.");};
+      this.ws.onmessage=e=>{try{agMesaj(JSON.parse(e.data));}catch(err){}};
+      this.ws.onclose=()=>{this.cevrimici=false;};
+    }catch(e){hata("Geçersiz sunucu adresi.");}
+  },
+  gonder(v){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(v));}
+};
+function agMesaj(m){ // röle protokolü — sunucu.js ile eşleşir
+  if(m.t==="kuruldu"){if(lobi){lobi.kod=m.kod;lobiCiz();}}
+  else if(m.t==="lobi"){
+    if(!lobi)return;
+    lobi.oyuncular=m.oyuncular.map(ad=>({ad,botMu:false,hostMu:ad===m.host}));
+    lobi.hostMu=(m.host===lobi.benimAd);
+    lobiCiz();
+  }
+  else if(m.t==="hata"){mesajGoster("⚠ "+m.neden,3);menuGoster();}
+  else if(m.t==="mesaj")oyunAgMesaji(m.kimden,m.v);
+}
+function oyunAgMesaji(kimden,v){
+  if(lobi&&lobi.hostMu){ // HOST: misafir girdileri ve eylemleri
+    if(!calisiyor||!herkes)return;
+    const e=herkes.find(h=>h.ad===kimden);
+    if(!e)return;
+    if(v.tip==="girdi")e.girdi={dx:+v.dx||0,dy:+v.dy||0};
+    else if(v.tip==="eylem")uzakEylem(e,v);
+  }else{ // MİSAFİR: host'tan gelen oyun durumu
+    if(v.tip==="baslat")misafirBaslat(v);
+    else if(v.tip==="kare")misafirKare(v);
+    else if(v.tip==="rol")misafirRol(v);
+    else if(v.tip==="duyuru"){globalUyariSirasi.push(v.m);}
+    else if(v.tip==="mesaj")mesajGoster(v.m,v.sn||2.5);
+    else if(v.tip==="tamgorus"){tamGorus=v.sn||3;mesajGoster("💉 Ölüme tanıklık sezgilerini açtı — kısa süreliğine TÜM harita görünür!",3);}
+    else if(v.tip==="son"&&calisiyor)oyunBitir(!!v.kazandinMi,v.m||"Oyun bitti.");
+  }
+}
+
+// --- HOST tarafı: uzak (çevrimiçi) insan oyuncuların simülasyonu ---
+function uzakInsanGuncelle(h,dt){
+  if(h.durum!=="canli")return;
+  if(h.veyselStunCd>0)h.veyselStunCd-=dt;
+  if(mezarciAyin&&mezarciAyin.aktif&&mezarciAyin.sahip===h)return;
+  const g=h.girdi;
+  const bg=g?Math.hypot(g.dx,g.dy):0;
+  if(bg>0.15){
+    const dx=g.dx/Math.max(1,bg),dy=g.dy/Math.max(1,bg);
+    const hz=h.hiz*(h.tasidigi?0.75:1)*dt;
+    hareketEt(h,dx*hz,0);hareketEt(h,0,dy*hz);
+    h.yon=Math.atan2(dy,dx);
+    if(h.tasidigi){h.tasidigi.x=h.x-Math.cos(h.yon)*0.45;h.tasidigi.y=h.y-Math.sin(h.yon)*0.45;}
+    h.dirilt=0;
+  }else{
+    // hareketsizken: canlandırıcı roller yakın cesedi diriltmeye çalışır (otomatik kanal)
+    if(h.rol==="doktor"||h.rol==="stajyer"||(h.rol==="medyum"&&h.medyumHak>0)){
+      const toplam=h.rol==="stajyer"?7:5;
+      const c=herkes.find(k=>k.durum==="olu"&&k.takim!=="katil"&&dist(h,k)<0.9);
+      if(c){
+        h.dirilt+=dt;
+        if(h.rol==="stajyer"&&katilObj.durum==="canli"&&!katilObj.oyuncuMu&&Math.random()<0.02)katilObj.arastir={x:h.x,y:h.y}; // yüksek sesle sayar
+        if(h.dirilt>=toplam){dirilt(c);h.dirilt=0;if(h.rol==="medyum")h.medyumHak=0;}
+      }else h.dirilt=0;
+    }
+  }
+  // zarf toplama
+  for(let i=zarflar.length-1;i>=0;i--){
+    if(dist(h,zarflar[i])<(h.rol==="veysel"?1.15:0.6)){
+      const z=zarflar.splice(i,1)[0];
+      if(h.rol==="hirsiz"&&z.guc!=="bos")h.doluZarf++;
+      Net.gonder({t:"ozel",kime:h.ad,v:{tip:"mesaj",m:"✉ Zarf aldın"+(h.rol==="hirsiz"?" ("+h.doluZarf+"/3 dolu)":"")+".",sn:2}});
+    }
+  }
+  // Hırsız çıkışı
+  if(h.rol==="hirsiz"&&h.doluZarf>=3&&dist(h,cikis)<0.8){
+    h.durum="kacti";sfx.kapi();
+    globalUyariEkle("💰 "+h.ad+" kapıdan süzüldü...");
+  }
+}
+function uzakEylem(e,v){
+  if(e.durum!=="canli")return;
+  if(v.e==="gordum"){
+    for(const c of herkes){
+      if(c.durum==="olu"&&!e.gordumBasti[c.ad]&&dist(e,c)<2.4&&gorusVar(e,c)){
+        e.gordumBasti[c.ad]=true;
+        balonVer(e,"👁 Ölü birini gördüm!");
+        globalUyariEkle("📢 "+e.ad+": Ölü birini gördüm!");
+        if(katilObj.durum==="canli"&&!katilObj.oyuncuMu)katilObj.arastir={x:e.x,y:e.y};
+        else for(const h of herkes){if(h!==e&&h.durum==="canli"&&h.takim!=="katil"&&dist(h,e)<9)h.panik=8;}
+        if(e.rol==="doktor"||e.rol==="stajyer"||e.rol==="medyum")
+          Net.gonder({t:"ozel",kime:e.ad,v:{tip:"tamgorus",sn:3}});
+        break;
+      }
+    }
+  }else if(v.e==="yetenek"){
+    if(e.rol==="cocuk")tantanaYap(e);
+    else if(e.rol==="veysel")veyselSasirt(e);
+  }else if(v.e==="aksiyon"){
+    if(e.takim==="katil"){
+      let hed=null,en=1e9;
+      for(const k of herkes){if(k!==e&&k.durum==="canli"&&k.takim!=="katil"){const d=dist(e,k);if(d<0.8&&d<en){hed=k;en=d;}}}
+      if(hed)oldur(e,hed);
+    }else if(e.rol==="mezarci"){
+      if(e.tasidigi)e.tasidigi=null;
+      else{const c=herkes.find(k=>k.durum==="olu"&&dist(e,k)<0.9);if(c){e.tasidigi=c;sfx.surukle();}}
+    }else if(e.rol==="avci"&&e.mermi>0){
+      let hed=null,en=1e9;
+      for(const k of herkes){if(k!==e&&k.durum==="canli"){const d=dist(e,k);if(d<3.5&&d<en&&gorusVar(e,k)){hed=k;en=d;}}}
+      if(hed)ates(e,hed);
+    }else if(e.rol==="saplantili"&&e.saplantiHedef&&!e.saplantiTamam){
+      if(e.saplantiHedef.durum==="canli"&&dist(e,e.saplantiHedef)<0.8)oldur(e,e.saplantiHedef);
+    }
+  }else if(v.e==="aksiyon2"){
+    if(v.alt==="mezarAyin"&&e.rol==="mezarci"&&dist(e,MERKEZ)<1.6&&bolgeCesetleri().length>=2)mezarAyinBaslat(e);
+    else if(v.alt==="ayin"&&e.ayinHakki&&dist(e,MERKEZ)<1.6&&ayin.durum==="yok"){
+      ayin={durum:"hazir",baslatan:e,geri:0,tik:0};
+      sfx.ayin();balonVer(e,"🕯 AYİN BAŞLATIYORUM!");
+      if(katilObj.durum==="canli"&&!katilObj.oyuncuMu)katilObj.arastir={x:e.x,y:e.y};
+    }
+  }
+}
+
+// --- MİSAFİR tarafı ---
+function misafirBaslat(v){
+  harita=v.harita;cikis=v.cikis;
+  zarflar=v.z.map(z=>({x:z.x,y:z.y,guc:"?"}));
+  barikatlar=[];fareler=[];aktifIslem=null;veyselPing=null;simsekAktif=0;
+  ayin={durum:"yok",baslatan:null,geri:0,tik:0};mezarciAyin=null;tamGorus=0;
+  herkes=[];oyuncu=null;
+  for(const o of v.oyuncular){
+    const e=varlik(o.x,o.y,"veysel",o.a);
+    e.rol=null;e.takim="masum";e.calidanGecer=false;
+    e.hx=o.x;e.hy=o.y;
+    if(o.a===lobi.benimAd){e.oyuncuMu=true;e.insanMi=true;e.hiz=3.3;oyuncu=e;}
+    herkes.push(e);
+  }
+  if(!oyuncu){oyuncu=herkes[0];oyuncu.oyuncuMu=true;}
+  katilObj=null;avciObj=null;
+  misafirMod=true;calisiyor=true;sure=v.sure;karePayZaman=0;
+  $("baslangic").classList.add("gizli");$("lobiEkran").classList.add("gizli");
+  $("son").classList.add("gizli");
+  $("hud").classList.remove("gizli");$("ipucu").classList.remove("gizli");
+  $("menuBtn").style.display="flex";
+  mesajGoster("Oyun başladı — rolün geliyor...",2.5);
+}
+function misafirRol(v){
+  if(!oyuncu)return;
+  oyuncu.rol=v.rol;
+  oyuncu.takim=v.rol==="katil"?"katil":"masum";
+  oyuncu.calidanGecer=CALIDAN_GECENLER.includes(v.rol);
+  if(v.rol==="avci")oyuncu.mermi=1;
+  rolHudKur();hudGuncelle();
+  if(v.ek)$("ekBilgi").textContent=v.ek;
+  mesajGoster("ROLÜN: "+ROL_AD[v.rol]+" — (çevrimiçi beta: bazı özel etkileşimler kısıtlı olabilir)",4);
+}
+function misafirKare(v){
+  if(!misafirMod||!herkes)return;
+  sure=v.sure;
+  for(const sv of v.v){
+    const e=herkes.find(h=>h.ad===sv.a);
+    if(!e)continue;
+    if(e.durum!==sv.d){
+      e.durum=sv.d;
+      if(e.oyuncuMu&&sv.d==="olu"&&!e.hayalet)e.hayalet={x:sv.x,y:sv.y};
+      if(e.oyuncuMu&&sv.d==="canli")e.hayalet=null;
+    }
+    if(e.oyuncuMu){
+      if(e.durum==="canli"){e.x+=(sv.x-e.x)*0.25;e.y+=(sv.y-e.y)*0.25;} // hostla yumuşak uzlaşma
+      else{e.x=sv.x;e.y=sv.y;}
+    }else{e.hx=sv.x;e.hy=sv.y;e.ho=sv.o;}
+  }
+  zarflar=v.z.map(z=>({x:z.x,y:z.y,guc:"?"}));
+  barikatlar=v.b.map(b2=>({x:b2.x,y:b2.y,tip:b2.t,kalan:99}));
+}
+
+// ---------- v4: oyunu başlatma ----------
+function oyunuBaslat(){
+  sesBaslat();
+  $("baslangic").classList.add("gizli");$("lobiEkran").classList.add("gizli");
+  $("hud").classList.remove("gizli");$("ipucu").classList.remove("gizli");
+  $("son").classList.add("gizli");
+  $("ekBilgi").textContent="";
+  misafirMod=false;
+  oyunuKur();calisiyor=true;
+  if(Net.cevrimici&&lobi&&lobi.hostMu){ // misafirlere harita + özel rolleri gönder
+    Net.gonder({t:"yayin",v:{tip:"baslat",harita,cikis,sure,
+      z:zarflar.map(z=>({x:z.x,y:z.y})),
+      oyuncular:herkes.map(h=>({a:h.ad,x:h.x,y:h.y}))}});
+    for(const h of herkes){
+      if(h.insanMi&&!h.oyuncuMu){
+        let ek="";
+        if(h.rol==="saplantili"&&h.saplantiHedef)ek="🎯 Hedefin: "+h.saplantiHedef.ad;
+        Net.gonder({t:"ozel",kime:h.ad,v:{tip:"rol",rol:h.rol,ek}});
+      }
+    }
+  }
+}
+
+// ---------- v4: menü düğmeleri ----------
+$("odaKurBtn").addEventListener("click",()=>{
+  const ad=adAl();if(!ad)return;
+  sesBaslat();
+  const url=$("sunucuUrl").value.trim();
+  lobi={kod:kodUret(),benimAd:ad,hostMu:true,cevrimici:false,
+        oyuncular:[{ad,botMu:false,hostMu:true}]};
+  const ac=()=>{$("baslangic").classList.add("gizli");$("lobiEkran").classList.remove("gizli");lobiCiz();};
+  if(url){
+    Net.baglan(url,
+      ()=>{lobi.cevrimici=true;Net.gonder({t:"kur",ad});ac();},
+      n=>{mesajGoster("⚠ "+n+" — Yerel mod kullanılıyor (botlarla).",3.5);ac();});
+  }else ac();
+});
+$("odayaKatilBtn").addEventListener("click",()=>{
+  const k=$("katilSatir");
+  k.style.display=(k.style.display==="flex")?"none":"flex";
+  if(k.style.display==="flex")$("odaKodu").focus();
+});
+$("katilOnayBtn").addEventListener("click",()=>{
+  const ad=adAl();if(!ad)return;
+  const kod=$("odaKodu").value.trim().toUpperCase();
+  if(kod.length!==6){mesajGoster("⚠ 6 haneli oda kodu gir (örn KT89RE).",2.5);return;}
+  const url=$("sunucuUrl").value.trim();
+  if(!url){mesajGoster("⚠ Odaya katılmak için sunucu adresi gerekli. Yerel modda yalnız ODA KUR kullanılabilir.",4);return;}
+  sesBaslat();
+  lobi={kod,benimAd:ad,hostMu:false,cevrimici:true,oyuncular:[]};
+  Net.baglan(url,
+    ()=>{Net.gonder({t:"katilim",kod,ad});
+      $("baslangic").classList.add("gizli");$("lobiEkran").classList.remove("gizli");lobiCiz();},
+    n=>mesajGoster("⚠ "+n,3));
+});
+$("oyunBaslatBtn").addEventListener("click",()=>{if(lobi&&lobi.hostMu)oyunuBaslat();});
+$("lobidenCik").addEventListener("click",menuGoster);
+$("tekrarBtn").addEventListener("click",menuGoster);
+
+// ana menü düğmesi + çıkış onayı
+$("menuBtn").addEventListener("click",()=>{$("cikisOnay").style.display="flex";});
+$("cikisHayir").addEventListener("click",()=>{$("cikisOnay").style.display="none";});
+$("cikisEvet").addEventListener("click",()=>{$("cikisOnay").style.display="none";menuGoster();});
+
+</script>
+</body>
+</html>
